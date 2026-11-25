@@ -31,16 +31,22 @@ scoped home next to them.
 - The CLI imports only public SDK API. `src/cli/commands.mts:1-4` and
   `src/cli/run.mts:11-13` import `buildQuery`, `isValidQuery`, `filter`,
   `SKATER_REPORT_TYPES`, `NHLClient`, `ClientOptions`, `NHLApiException` and
-  `createNHLClient`. All are exported from `src/index.mts` (via
-  `src/api/query/index.mts`).
+  `createNHLClient`. All are exported from `src/index.mts`. Only `buildQuery`,
+  `isValidQuery`, `filter` and `SKATER_REPORT_TYPES` come via
+  `src/api/query/index.mts`; `ClientOptions` comes from `config.mjs`,
+  `NHLApiException` from `errors.mjs`, and `createNHLClient`/`NHLClient` from
+  `nhl-client.mjs`.
 - `src/cli/run.mts:15` hardcodes `BIN = 'nhl-api-ts'`. `src/cli/run.mts:47`
   reads the version from `../../package.json`.
 - `test/cli.test.mts` imports `#src/cli/*`, `#src/index.mjs` and
-  `./fetch-mock.mts`. Six test files import `fetch-mock.mts`, which is 41
-  lines.
+  `./fetch-mock.mts`. Ten test files import `fetch-mock.mts` (nine SDK test
+  files plus `cli.test.mts`), which is 41 lines. It imports
+  `createNHLClient` and `NHLClient` from `#src/index.mjs` (line 2) and
+  exports `newClient()` (lines 39-41), so it can't move as is.
 - `packages/api-types-infer` resolves the SDK by package name:
   `package.json` (`"nhl-api-ts": "workspace:*"`), `src/paths.mts:9`,
-  `src/samples.mts:10`, `src/fetch.mts:9`. `src/replay.mts:90` hardcodes
+  `src/samples.mts:10`, `src/fetch.mts:9`, and a comment at
+  `src/conform.mts:3` (`nhl-api-ts/src/types/`). `src/replay.mts:90` hardcodes
   `packages/nhl-api-ts/` inside a git worktree of an arbitrary revision.
 - `scripts/build-llms-full.mts:9-10` sets `REPO_RAW` to
   `.../main/packages/nhl-api-ts/` and **throws** on any `llms.txt` link that
@@ -82,6 +88,16 @@ scoped home next to them.
 - [ ] Make sure the release token (or trusted publishing) can publish under
       `@nhl-api-ts/*`. `.changeset/config.json` already sets
       `"access": "public"`, which scoped packages need.
+- [ ] Bootstrap the first publish of the new names.
+      `.github/workflows/release.yml` sets `permissions.id-token: write` and
+      passes no `NPM_TOKEN`/`NODE_AUTH_TOKEN` to `changesets/action`, so it
+      relies on npm trusted publishing (OIDC). npm only lets you configure a
+      trusted publisher for a package that already exists, so the first CI
+      publish of `@nhl-api-ts/sdk` and `@nhl-api-ts/cli` would fail. Before
+      the changesets release runs, either publish an initial version of each
+      scoped package by hand, or temporarily give the workflow an `NPM_TOKEN`.
+      Then configure the trusted publisher for both packages on npmjs.com
+      (repo, `release.yml` workflow) and remove any temporary token.
 
 ## Phase 1: rename the SDK package (no code moves)
 
@@ -94,20 +110,35 @@ scoped home next to them.
    - `src/paths.mts:9`: `import.meta.resolve('@nhl-api-ts/sdk/package.json')`.
      Update the comment on line 7.
    - `src/samples.mts:10`, `src/fetch.mts:9`: import from `@nhl-api-ts/sdk`.
+   - `src/conform.mts:3`: update the `nhl-api-ts/src/types/` mention in the
+     comment to the new package path (`packages/sdk/src/types/`).
    - `src/replay.mts:90`: use `packages/sdk/` if it exists in the worktree,
      else fall back to `packages/nhl-api-ts/`, so replays of revisions from
      before the rename still work.
    - Docs: `README.md`, `docs/recipes/*.md`, and the `package.json`
      description.
 4. `packages/sdk/examples/tsconfig.json`, `packages/sdk/test/types/tsconfig.json`:
-   rename the `paths` key to `@nhl-api-ts/sdk`. Update every
-   `from 'nhl-api-ts'` in `examples/*.mts`, `test/types/*.mts` and the
-   `docs/**/*.md` code blocks.
+   rename the `paths` key to `@nhl-api-ts/sdk`. Grep for `'nhl-api-ts'` (not
+   just `from 'nhl-api-ts'`) and update every hit in `examples/*.mts`,
+   `test/types/*.mts` and the `docs/**/*.md` code blocks. This includes the
+   module augmentations: rewrite `declare module 'nhl-api-ts'` to
+   `declare module '@nhl-api-ts/sdk'` in
+   `test/types/augmentation.typetest.mts` (line 23, and the comment on
+   line 3), `docs/recipes/extending-response-types.md` (lines 12 and 37) and
+   `README.md` (line 259). Left alone, they fail `pnpm typecheck:types` with
+   TS2664 once the `paths` key is renamed.
 5. `packages/sdk/scripts/build-llms-full.mts`: set `REPO_RAW` to the **repo
-   root** (`.../main/`) and resolve links against the repo root rather than
-   the package root. Phase 3 needs this so `llms.txt` can link to
-   `packages/cli/docs/...` without the script throwing. Then rewrite the
-   links in `packages/sdk/llms.txt` to `.../main/packages/sdk/...`.
+   root** (`.../main/`). The script has one `root`
+   (`new URL('../', import.meta.url)`, line 11, the package root) used for
+   links (line 31), for reading `llms.txt` (line 16) and for writing
+   `llms-full.txt` (line 35). Don't repoint `root`. Add a separate
+   `repoRoot = new URL('../../../', import.meta.url)` and use it only in the
+   per-link `read(path)` on line 31. Keep `llms.txt` and `llms-full.txt`
+   relative to the package. The `<!-- title: path -->` comments (line 31) will
+   now show repo-relative paths; this churn in `llms-full.txt` is expected.
+   Phase 3 needs this so `llms.txt` can link to `packages/cli/docs/...`
+   without the script throwing. Then rewrite the links in
+   `packages/sdk/llms.txt` to `.../main/packages/sdk/...`.
 6. Root `package.json`: `--filter nhl-api-ts` → `--filter @nhl-api-ts/sdk`.
 7. `.github/workflows/pr.yml`: diff paths → `packages/sdk/...`.
 8. `packages/sdk/api-extractor.json` and the `api:report` script: the script
@@ -115,9 +146,18 @@ scoped home next to them.
    api-extractor gives the report for a scoped package (`<unscopedPackageName>`
    resolves to `sdk`), then update the `cp` source or pin `reportFileName`.
 9. Names, install commands and paths in `README.md` (root and package),
-   `CONTRIBUTING.md`, `AGENTS.md`, `packages/sdk/skills/nhl-api-ts/SKILL.md`
+   `CONTRIBUTING.md`, `AGENTS.md`, `packages/sdk/examples/README.md` (line 9-11:
+   the "examples import 'nhl-api-ts'" text and the `node packages/nhl-api-ts/examples/*.mts`
+   commands), `packages/sdk/skills/nhl-api-ts/SKILL.md`
    and `packages/sdk/.env.example`. Keep the skill folder name `nhl-api-ts`;
-   it names the project, not the package.
+   it names the project, not the package. Also:
+   - `packages/sdk/llms.txt`: the header import on line 7
+     (`import { createNHLClient } from 'nhl-api-ts'`) and the "SDK and CLI"
+     description. `build-llms-full.mts:28` copies this header into
+     `llms-full.txt`, so a stale import would publish in both.
+   - `SKILL.md`: the frontmatter and prose mentions, the import on line 12
+     and the import on line 72 (`from 'nhl-api-ts'` → `from '@nhl-api-ts/sdk'`).
+     The `npx nhl-api-ts` lines (19-20) are handled in phase 3.
 10. `pnpm install` to refresh `pnpm-lock.yaml`.
 11. Run `pnpm api:report` and `pnpm docs:llms`, then all the checks from
     AGENTS.md.
@@ -137,18 +177,43 @@ shows `@nhl-api-ts/sdk@0.4.0`.
    - `exports: { "./fetch-mock": { "source": "./src/fetch-mock.mts", "default": "./src/fetch-mock.mts" } }`.
      It's never built or published, and tests run it directly with
      `--conditions=source`.
-   - Scripts: `typecheck` (`tsc --noEmit`). No `test` script unless it gets
-     tests; check `pnpm -r test` doesn't fail on a missing script.
+   - `devDependencies: { "@types/node", "typescript" }`, as in every other
+     package (the base config sets `types: ["@types/node"]`).
+   - Scripts: `typecheck` (`pnpm exec tsc --noEmit`). No `test` script unless
+     it gets tests; check `pnpm -r test` doesn't fail on a missing script.
    - `tsconfig.json` extending `../../tsconfig.base.json` with
      `allowImportingTsExtensions` and `noEmit`.
-2. `git mv packages/sdk/test/fetch-mock.mts packages/test-utils/src/fetch-mock.mts`.
+2. `git mv packages/sdk/test/fetch-mock.mts packages/test-utils/src/fetch-mock.mts`,
+   then remove the `#src/index.mjs` import and `newClient()` from it. It keeps
+   only the generic helpers: `mockFetch`, `calledUrls`, `queryOf`, `pathOf`
+   and `Responder`. `@nhl-api-ts/test-utils` has **no dependency on the SDK**
+   (a dependency either way would make a cycle: sdk → (dev) test-utils → sdk).
 3. `packages/sdk/package.json`: devDependency
-   `"@nhl-api-ts/test-utils": "workspace:*"`. Change the six
-   `from './fetch-mock.mts'` imports to `from '@nhl-api-ts/test-utils/fetch-mock'`.
+   `"@nhl-api-ts/test-utils": "workspace:*"`. In every file a grep for
+   `fetch-mock` finds (nine SDK test files plus `cli.test.mts`), change
+   `from './fetch-mock.mts'` to `from '@nhl-api-ts/test-utils/fetch-mock'`.
+   Replace every `newClient` reference (not just calls) with
+   `createNHLClient()` imported from `#src/index.mjs`. Eight uses in seven
+   files are type positions, not calls
+   (`grep -rn newClient test | grep -v 'newClient()'`):
+   - `draft.test.mts:11`, `game-center.test.mts:13`, `schedule.test.mts:78`,
+     `stats.test.mts:370`: `ReturnType<typeof newClient>` → `NHLClient`.
+   - `misc.test.mts:42` and `:119`:
+     `Parameters<ReturnType<typeof newClient>['misc']['games']>[0]` →
+     `Parameters<NHLClient['misc']['games']>[0]`.
+   - `players.test.mts:84`:
+     `ReturnType<typeof newClient>['players']['playerSearch']` →
+     `NHLClient['players']['playerSearch']`.
+
+   Add `type NHLClient` and `createNHLClient` to the `#src/index.mjs` import in
+   each of those files. Grep `newClient` afterwards to confirm none are left,
+   or `typecheck:test` fails. (`cli.test.mts` has no `newClient`; see
+   phase 3.)
 4. Check `packages/sdk/test/tsconfig.json` resolves the package through the
    `source` condition (`customConditions` in the base config).
-5. AGENTS.md "Testing rules" and `docs/recipes/testing.md` (if it mentions
-   `test/fetch-mock.mts`): new location.
+5. Update the new location in AGENTS.md (lines 87 (layout tree), 106 and 161
+   ("Testing rules")) and `CONTRIBUTING.md:60`. `docs/recipes/testing.md`
+   doesn't mention `fetch-mock`; leave it.
 6. Run `pnpm install`, then all checks.
 
 No changeset: the package is private and SDK behavior doesn't change.
@@ -177,10 +242,13 @@ No changeset: the package is private and SDK behavior doesn't change.
      snapshots.
 3. Imports:
    - SDK imports → `@nhl-api-ts/sdk` (`commands.mts:1-4`, `run.mts:11-13`,
-     and `cli.test.mts`'s `#src/index.mjs`).
+     and `cli.test.mts`'s `#src/index.mjs` import on line 5, which already
+     imports `createNHLClient`).
    - CLI-internal imports → `#src/commands.mjs`, `#src/run.mjs`,
-     `#src/colors.mjs`.
+     `#src/colors.mjs` (including the `#src/cli/*` imports in
+     `cli.test.mts`, lines 3-4).
    - `cli.test.mts`: `fetch-mock` from `@nhl-api-ts/test-utils/fetch-mock`.
+     It has no `newClient`, so nothing else changes.
 4. `--version` (decision 7): `run.mts:47` reads the CLI's own
    `package.json` (path now `../package.json` from `src/`; check it also
    resolves from `dist/`). Read the SDK version from
@@ -198,12 +266,28 @@ No changeset: the package is private and SDK behavior doesn't change.
    - Move the `## CLI` section of `packages/sdk/README.md` into a new
      `packages/cli/README.md` (install, `npx @nhl-api-ts/cli`, command
      mapping, exit codes). Leave a short section with a link behind.
+   - `packages/sdk/README.md` lines 29-33 (Installation block):
+     `pnpm add -g nhl-api-ts   # CLI` and `npx nhl-api-ts --help` become
+     `pnpm add -g @nhl-api-ts/cli` and `npx @nhl-api-ts/cli --help` (phase 1
+     renames them to `@nhl-api-ts/sdk`, which installs no command once `bin`
+     is removed), or are replaced with a link to the CLI README.
+   - `packages/sdk/README.md:18` links `[CLI + jq](docs/recipes/cli-and-jq.md)`
+     and `packages/sdk/docs/concepts.md:209-216` links
+     `[recipes/cli-and-jq.md](recipes/cli-and-jq.md)`. Both break after the
+     `git mv`. Point them at the absolute GitHub URL for
+     `packages/cli/docs/cli-and-jq.md` (relative links into a sibling package
+     break on npmjs.com). Cut the `## CLI` section of `concepts.md` (exit
+     codes included) down to a link to the CLI README.
    - CLI exit codes in `packages/sdk/docs/errors.md`: move them to the CLI
      README and link to them.
    - `packages/sdk/llms.txt` (decision 9): `npx nhl-api-ts ...` →
      `npx @nhl-api-ts/cli ...`. Point the "CLI and jq" link at
      `.../main/packages/cli/docs/cli-and-jq.md` (this works after phase 1
-     step 5). Same for `SKILL.md`.
+     step 5). Same for `SKILL.md`. Also update the two other CLI mentions:
+     line 15 (README, "… CLI usage") and line 17 (Errors, "… plus CLI exit
+     codes"), since both move out of the SDK docs. Optionally add
+     `packages/cli/README.md` as an `llms.txt` entry, since it will hold the
+     exit codes and command mapping.
    - Root `README.md`: list both packages.
    - AGENTS.md: "What this is" and the package list, the layout tree, the
      "run the CLI from source" command
@@ -217,12 +301,16 @@ No changeset: the package is private and SDK behavior doesn't change.
    before the CLI in topological order). Point `release` at the same command.
    Add `typecheck:test` for the CLI (`pnpm -r --if-present typecheck:test`,
    or a second filter).
-9. Run `pnpm install`, `pnpm build`, `pnpm api:report` (the SDK report loses
+9. Run `pnpm install`, then `rm -rf packages/sdk/dist` (the SDK's `build` is
+   a plain `tsc` that never cleans `dist`, so the old `dist/cli.mjs` and
+   `dist/cli/*` would stay behind and get packed, since `files` is
+   `["dist"]`), then `pnpm build`, `pnpm api:report` (the SDK report loses
    nothing, since the CLI was never exported), `pnpm docs:llms`, then all
    checks.
-10. Smoke test: run `pnpm pack` in `packages/cli`, install the tarball in a
-    scratch dir together with a packed SDK, and run `nhl-api-ts --version`
-    and `nhl-api-ts --help`.
+10. Smoke test: run `pnpm pack` in `packages/cli` and in `packages/sdk`
+    (after the clean build from step 9). Check that `tar tzf` on the SDK
+    tarball shows no `cli` entries. Install both tarballs in a scratch dir
+    and run `nhl-api-ts --version` and `nhl-api-ts --help`.
 11. Changesets: `@nhl-api-ts/cli` `minor` (0.0.0 → 0.1.0, initial release)
     and `@nhl-api-ts/sdk` (bin removed; folds into the 0.4.0 release if
     phase 1 hasn't shipped yet).
