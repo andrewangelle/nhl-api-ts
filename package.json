@@ -22,10 +22,11 @@
     "prepare": "husky",
     "pre-commit": "lint-staged",
     "release": "pnpm build && changeset publish",
+    "scraper:live-check": "pnpm --filter @nhl-api-ts/scraper run live-check",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
     "typecheck:examples": "pnpm --filter @nhl-api-ts/sdk run typecheck:examples",
-    "typecheck:scripts": "pnpm --filter @nhl-api-ts/sdk run typecheck:scripts",
+    "typecheck:scripts": "pnpm -r --if-present typecheck:scripts",
     "typecheck:test": "pnpm -r --if-present typecheck:test",
     "typecheck:types": "pnpm --filter @nhl-api-ts/sdk run typecheck:types",
     "version-packages": "changeset version"

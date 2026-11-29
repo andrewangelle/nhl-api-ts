@@ -4,7 +4,6 @@ import {
   type ClientOptions,
   createNHLClient,
   NHLApiException,
-  type NHLClient,
 } from '@nhl-api-ts/sdk';
 import { colors } from '#src/colors.mjs';
 import {
@@ -14,14 +13,12 @@ import {
   type ModuleSpec,
   UsageError,
 } from '#src/commands.mjs';
+import type { CliIO } from '#src/io.mjs';
+import { findScrapeIndex, runScrape } from '#src/scrape.mjs';
+
+export type { CliIO } from '#src/io.mjs';
 
 const BIN = 'nhl-api-ts';
-
-export interface CliIO {
-  stdout: (text: string) => void;
-  stderr: (text: string) => void;
-  createClient?: (options: ClientOptions) => NHLClient;
-}
 
 function kebab(name: string): string {
   return name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
@@ -81,6 +78,9 @@ as JSON on stdout.
 
 Modules:
 ${table(MODULES.map((moduleSpec) => [moduleSpec.name, moduleSpec.description]))}
+
+Scrapers:
+  scrape  Download play-by-play / shift data to disk (see '${BIN} scrape --help')
 
 ${GLOBAL_HELP}
 
@@ -346,6 +346,14 @@ function clientOptions(globals: Parsed['globals']): ClientOptions {
 
 /** Runs the CLI and resolves with the process exit code. */
 export async function runCli(argv: string[], io: CliIO): Promise<number> {
+  const scrapeIndex = findScrapeIndex(argv);
+  if (scrapeIndex !== -1) {
+    // drop only the `scrape` token, by index, so global flags before it
+    // (`--debug`, `--storage d`) still reach runScrape
+    const scrapeArgv = argv.filter((_, index) => index !== scrapeIndex);
+    return runScrape(scrapeArgv, io);
+  }
+
   const createClient = io.createClient ?? createNHLClient;
   const [moduleName, commandName] = findTargets(argv);
   const mod = MODULES.find((moduleSpec) => moduleSpec.name === moduleName);

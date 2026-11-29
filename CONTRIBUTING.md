@@ -20,11 +20,11 @@ This is a pnpm workspace with four packages:
 
 - `packages/sdk`: the SDK, published to npm as `@nhl-api-ts/sdk`.
 - `packages/cli`: the CLI (`nhl-api-ts` command), published to npm as
-  `@nhl-api-ts/cli`. It depends on the SDK.
+  `@nhl-api-ts/cli`. It depends on the SDK and the scraper.
+- `packages/scraper`: the bulk play-by-play / shift chart scraper, published
+  to npm as `@nhl-api-ts/scraper`. It depends on the SDK.
 - `packages/api-types-infer`: private tooling that derives the SDK's response
   types from live API responses. Never published.
-- `packages/test-utils`: private test helpers (the `fetch` mock) shared by the
-  package tests. Never published.
 
 Run the scripts below from the repository root. They forward to the right
 package with `pnpm --filter`.
@@ -44,10 +44,10 @@ CI runs these on every pull request. Run them locally first:
 ```bash
 pnpm lint:check            # biome (pnpm lint:fix to autofix)
 pnpm typecheck             # src of every package
-pnpm typecheck:test        # SDK tests
+pnpm typecheck:test        # SDK, CLI and scraper tests
 pnpm typecheck:examples    # examples
 pnpm typecheck:types       # response-type augmentation test
-pnpm typecheck:scripts     # SDK build scripts
+pnpm typecheck:scripts     # SDK build scripts, scraper live-check script
 pnpm build
 pnpm test                  # every package
 pnpm api:report            # must leave api-report.md unchanged, or commit the change
@@ -61,7 +61,7 @@ staged files.
 
 1. Branch from `main`.
 2. Make the change, with tests. Tests mock `fetch` and never call the real
-   API. See `packages/test-utils/src/fetch-mock.mts` and any existing
+   API. See `packages/sdk/test/fetch-mock.mts` and any existing
    `test/*.test.mts`.
 3. If the public API changed, run `pnpm api:report` and commit the updated
    `packages/sdk/api-report.md`. Reviewers read its diff to see API changes.
@@ -132,9 +132,10 @@ path, and the regenerated reports.
 Releases are automated with [Changesets](https://github.com/changesets/changesets).
 When changesets merge to `main`, the release workflow opens a
 "chore: version packages" PR. Merging that PR publishes the changed packages
-(`@nhl-api-ts/sdk`, `@nhl-api-ts/cli`) to npm and creates a GitHub release
-for each, tagged `<package>@<version>`. The two are versioned independently.
-`api-types-infer` and `test-utils` are private, so Changesets never versions,
+(`@nhl-api-ts/sdk`, `@nhl-api-ts/cli`, `@nhl-api-ts/scraper`) to npm and
+creates a GitHub release for each, tagged `<package>@<version>`. They are
+versioned independently.
+`api-types-infer` is private, so Changesets never versions,
 tags or publishes them
 (`privatePackages` in `.changeset/config.json`).
 

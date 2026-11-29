@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it, mock } from 'node:test';
-import { calledUrls, mockFetch } from '@nhl-api-ts/test-utils/fetch-mock';
+import { calledUrls, mockFetch } from '@nhl-api-ts/sdk/test-utils/fetch-mock';
 import { toTeam, withFranchiseIds } from '#src/api/teams.mjs';
 import { createNHLClient, ResourceNotFoundException } from '#src/index.mjs';
 

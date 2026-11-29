@@ -42,10 +42,10 @@
     "typecheck:test": "pnpm exec tsc -p test"
   },
   "dependencies": {
-    "@nhl-api-ts/sdk": "workspace:^"
+    "@nhl-api-ts/sdk": "workspace:^",
+    "@nhl-api-ts/scraper": "workspace:^"
   },
   "devDependencies": {
-    "@nhl-api-ts/test-utils": "workspace:*",
     "@types/node": "^26.2.0",
     "typescript": "^7.0.2"
   }
