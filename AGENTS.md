@@ -20,13 +20,25 @@ The repository is a pnpm workspace:
 - `packages/cli`: the CLI, published to npm as `@nhl-api-ts/cli` (bin
   `nhl-api-ts`). It depends on `@nhl-api-ts/sdk` (`workspace:^`) and imports
   only its public exports.
+- `packages/scraper`: the scraper, published to npm as `@nhl-api-ts/scraper`.
+  Resumable bulk download of play-by-play and shift chart data, one file per
+  game. It depends on `@nhl-api-ts/sdk` (`workspace:^`) and imports only its
+  public exports. The CLI's `scrape` command (`packages/cli/src/scrape.mts`)
+  runs it. Its default logger writes to stdout/stderr on purpose (the
+  progress output is the product); nothing else in its `src/` calls
+  `console`. Its `./testing` and `./test-utils/api` exports are
+  `source`-only, like the SDK's `./test-utils/*`.
 - `packages/api-types-infer`: private (never published) tooling that infers
   the response types from live responses, writes the SDK's test fixtures and
   generates the response schemas in the SDK's `openapi.yaml`. It depends on
   `@nhl-api-ts/sdk` via `workspace:*` and imports it by package name.
-- `packages/test-utils`: `@nhl-api-ts/test-utils`, private (never published)
-  test helpers. Exports `@nhl-api-ts/test-utils/fetch-mock`, which mocks
-  `globalThis.fetch`. It has no dependency on the SDK.
+- The SDK's `./test-utils/*` exports are `source`-only test helpers (fetch
+  mock and typed fixtures) for workspace tests:
+  `@nhl-api-ts/sdk/test-utils/fetch-mock` (`packages/sdk/test/fetch-mock.mts`)
+  and `@nhl-api-ts/sdk/test-utils/fixtures/<module>`
+  (`packages/sdk/test/fixtures/<module>.mts`). Without `--conditions=source`
+  they don't resolve, and `test/` isn't in the tarball. Never import them
+  from `src/`.
 
 ## Commands
 
@@ -37,14 +49,15 @@ Run these from the repository root. They forward to the packages with
 pnpm install
 pnpm test                    # node:test in every package, runs src/*.mts directly (--conditions=source)
 pnpm typecheck               # tsc --noEmit on every package
-pnpm typecheck:test          # typecheck the SDK and CLI tests
+pnpm typecheck:test          # typecheck the SDK, CLI and scraper tests
 pnpm typecheck:examples      # typecheck the SDK examples/
 pnpm typecheck:types         # typecheck the response-type augmentation test (test/types)
-pnpm typecheck:scripts       # typecheck the SDK build scripts (scripts/)
+pnpm typecheck:scripts       # typecheck the SDK build scripts and the scraper live-check script
 pnpm lint:check              # biome; `pnpm lint:fix` to autofix
-pnpm build                   # emits packages/sdk/dist/ and packages/cli/dist/
+pnpm build                   # emits packages/sdk/dist/, packages/cli/dist/ and packages/scraper/dist/
 pnpm api:report              # regenerate api-report.md (builds first)
 pnpm docs:llms               # regenerate llms-full.txt from llms.txt
+pnpm scraper:live-check      # live API, one game (network; never in CI)
 pnpm api-types:fetch         # api-types-infer: cache live responses (network; never in CI)
 pnpm api-types:infer         # api-types-infer: write reports, drafts and shapes/ (merged)
 pnpm api-types:infer --reset # same, but rewrite shapes/ from the cache alone
@@ -64,7 +77,9 @@ Run a single test file from `packages/sdk` with
 Before you finish a change, run (from the root):
 `pnpm lint:check && pnpm typecheck && pnpm typecheck:test && pnpm typecheck:examples && pnpm typecheck:types && pnpm typecheck:scripts && pnpm test`.
 CI also runs `pnpm build`, `pnpm api:report` and `pnpm docs:llms` and fails if
-`api-report.md` or `llms-full.txt` changes.
+`api-report.md` or `llms-full.txt` changes. After the build it checks that the
+SDK's `./test-utils/*` exports don't resolve without `--conditions=source` and
+that the SDK tarball has no `test/` files.
 
 ## Layout
 
@@ -76,8 +91,6 @@ packages/api-types-infer/
   shapes/              committed shape snapshots, the drift baseline
   test/                conform/codemod tests, openapi.yaml staleness test
   .api-types/          cached raw responses, reports, drafts (gitignored)
-packages/test-utils/
-  src/fetch-mock.mts   mockFetch, calledUrls, queryOf, pathOf (globalThis.fetch mock)
 packages/sdk/
   src/
     index.mts          public barrel. Everything exported here is public API
@@ -90,6 +103,7 @@ packages/sdk/
     api/<module>.mts   one class per client.<module> (teams, schedule, edge, ...)
     api/query/         QueryBuilder, *Query filters, default sorts
   test/                one *.test.mts per module
+    fetch-mock.mts     mockFetch, calledUrls, queryOf, pathOf (@nhl-api-ts/sdk/test-utils/fetch-mock)
     fixtures/          typed fixtures written by `pnpm api-types:fixtures`
     types/             response-type augmentation test (`pnpm typecheck:types`)
   examples/            runnable scripts, typechecked in CI
@@ -103,10 +117,30 @@ packages/cli/
     cli.mts            bin entry (#!/usr/bin/env node)
     commands.mts       MODULES: the CLI spec for every SDK method
     run.mts            argument parsing, help, --version, exit codes
+    scrape.mts         `scrape` command: its own parser and help, runs @nhl-api-ts/scraper
+    io.mts             CliIO (stdout/stderr, createClient/createScraper test seams)
     colors.mts         help-text styling
   test/cli.test.mts    runCli tests, incl. "exposes every SDK method as a command"
+  test/scrape.test.mts `scrape` tests (fake API from @nhl-api-ts/scraper/test-utils/api)
   docs/                cli-and-jq.md
-  README.md            install, command mapping, options, exit codes
+  README.md            install, command mapping, options, scraping, exit codes
+packages/scraper/
+  src/
+    index.mts          public barrel
+    scraper-client.mts createNHLScraperClient, createScraperWithDeps (./testing export)
+    config.mts         ScraperOptions / ScraperConfig, resolveConfig
+    logger.mts         ScraperLogger, consoleLogger, createReporter (the console output contract)
+    retry.mts          withRetry (6 attempts, 404/400 fatal, 429 backoff)
+    seasons.mts        season and game-id parsing
+    storage.mts        paths, atomic writes, encodeGame, failure-file merge
+    game-ids.mts       season listing from the weekly schedule, game-ids cache
+    run.mts            runSeasons, runGames, the worker pool
+    sources/           pbp and shifts sources (fetch, validate, CSV columns)
+    csv.mts            flatten, toCsv
+  test/                one *.test.mts per module; api.mts is the fixture-backed fake API
+  docs/recipes/        bulk downloads, specific games, loading the output
+  scripts/live-check.mts  one real game in every format (`pnpm scraper:live-check`; never in CI)
+  README.md            options, storage layout, formats, output
 ```
 
 Paths in the rest of this file (`src/`, `test/`, `docs/`, ...) are relative to
@@ -117,7 +151,7 @@ Paths in the rest of this file (`src/`, `test/`, `docs/`, ...) are relative to
 - Source files are `.mts`. Internal imports use the `#src/*.mjs` subpath
   import, for example `import { Endpoint } from '#src/http-client.mjs'`. Never
   use relative imports inside `src/`. Tests import from `#src/...` or from
-  `@nhl-api-ts/test-utils/fetch-mock`.
+  `@nhl-api-ts/sdk/test-utils/fetch-mock`.
 - `tsconfig.base.json` sets `erasableSyntaxOnly` and `verbatimModuleSyntax`. Do not
   use enums, namespaces or parameter properties. Use `import type` for
   type-only imports. Model enums as `const X = {...} as const` plus a
@@ -173,7 +207,7 @@ Paths in the rest of this file (`src/`, `test/`, `docs/`, ...) are relative to
 ## Testing rules
 
 - Tests never hit the network. Use `mockFetch(responder)` from
-  `@nhl-api-ts/test-utils/fetch-mock` and `afterEach(() => mock.restoreAll())`.
+  `@nhl-api-ts/sdk/test-utils/fetch-mock` and `afterEach(() => mock.restoreAll())`.
 - Assert on the full URL string. The URL is the contract with the NHL API.
 - CLI tests (`packages/cli/test/`) call `runCli(argv, io)` with captured stdout/stderr and check the
   exit code: `0` ok, `1` API/network error, `2` usage error.

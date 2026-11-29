@@ -50,6 +50,24 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: SDK test helpers stay out of the published package
+        working-directory: packages/sdk
+        run: |
+          # ./test-utils/* exports are source-only: they must not resolve without --conditions=source
+          for subpath in test-utils/fetch-mock test-utils/fixtures/game-center; do
+            if out=$(node --input-type=module -e "await import('@nhl-api-ts/sdk/$subpath')" 2>&1); then
+              echo "::error::@nhl-api-ts/sdk/$subpath resolves without --conditions=source"
+              exit 1
+            fi
+            echo "$out" | grep -q ERR_PACKAGE_PATH_NOT_EXPORTED || { echo "$out"; exit 1; }
+          done
+          # the tarball ships dist/ only
+          pnpm pack --pack-destination "$RUNNER_TEMP" > /dev/null
+          if tar -tzf "$RUNNER_TEMP"/nhl-api-ts-sdk-*.tgz | grep -E '^package/test/'; then
+            echo "::error::the SDK tarball contains test/ files"
+            exit 1
+          fi
+
       - name: Test
         run: pnpm test
 

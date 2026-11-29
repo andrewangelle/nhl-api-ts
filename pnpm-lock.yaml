@@ -209,13 +209,26 @@ importers:
 
   packages/cli:
     dependencies:
+      '@nhl-api-ts/scraper':
+        specifier: workspace:^
+        version: link:../scraper
       '@nhl-api-ts/sdk':
         specifier: workspace:^
         version: link:../sdk
     devDependencies:
-      '@nhl-api-ts/test-utils':
-        specifier: workspace:*
-        version: link:../test-utils
+      '@types/node':
+        specifier: ^26.2.0
+        version: 26.6.5
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+
+  packages/scraper:
+    dependencies:
+      '@nhl-api-ts/sdk':
+        specifier: workspace:^
+        version: link:../sdk
+    devDependencies:
       '@types/node':
         specifier: ^26.2.0
         version: 26.6.5
@@ -228,18 +241,6 @@ importers:
       '@microsoft/api-extractor':
         specifier: ^7.59.4
         version: 7.59.4(@types/node@26.6.5)
-      '@nhl-api-ts/test-utils':
-        specifier: workspace:*
-        version: link:../test-utils
-      '@types/node':
-        specifier: ^26.2.0
-        version: 26.6.5
-      typescript:
-        specifier: ^7.0.2
-        version: 7.0.2
-
-  packages/test-utils:
-    devDependencies:
       '@types/node':
         specifier: ^26.2.0
         version: 26.6.5

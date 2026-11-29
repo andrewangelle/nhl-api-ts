@@ -5,7 +5,7 @@ import {
   mockFetch,
   pathOf,
   queryOf,
-} from '@nhl-api-ts/test-utils/fetch-mock';
+} from '@nhl-api-ts/sdk/test-utils/fetch-mock';
 import { createNHLClient, type NHLClient } from '#src/index.mjs';
 
 afterEach(() => mock.restoreAll());

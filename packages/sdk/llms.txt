@@ -15,7 +15,8 @@ Key facts:
 - [README](https://raw.githubusercontent.com/andrewangelle/nhl-api-ts/main/packages/sdk/README.md): Install, quick start, the full method list per module
 - [Concepts](https://raw.githubusercontent.com/andrewangelle/nhl-api-ts/main/packages/sdk/docs/concepts.md): Client and modules, ID formats, the two APIs, "now" redirects, pagination, filtering, retries
 - [Errors](https://raw.githubusercontent.com/andrewangelle/nhl-api-ts/main/packages/sdk/docs/errors.md): Every error class and code, with cause and fix
-- [CLI README](https://raw.githubusercontent.com/andrewangelle/nhl-api-ts/main/packages/cli/README.md): Install, command mapping, global options, exit codes
+- [CLI README](https://raw.githubusercontent.com/andrewangelle/nhl-api-ts/main/packages/cli/README.md): Install, command mapping, global options, scraping, exit codes
+- [Scraper README](https://raw.githubusercontent.com/andrewangelle/nhl-api-ts/main/packages/scraper/README.md): `@nhl-api-ts/scraper`: resumable bulk download of play-by-play and shift charts, storage layout, formats, failure files
 - [Agent skill](https://raw.githubusercontent.com/andrewangelle/nhl-api-ts/main/packages/sdk/skills/nhl-api-ts/SKILL.md): Condensed guide to choosing methods and avoiding common mistakes
 
 ## Recipes
@@ -28,6 +29,9 @@ Key facts:
 - [Retries](https://raw.githubusercontent.com/andrewangelle/nhl-api-ts/main/packages/sdk/docs/recipes/retries.md): Backoff on 429/5xx/timeouts, pacing bulk loops
 - [CLI and jq](https://raw.githubusercontent.com/andrewangelle/nhl-api-ts/main/packages/cli/docs/cli-and-jq.md): Command mapping, structured options, jq one-liners
 - [Testing](https://raw.githubusercontent.com/andrewangelle/nhl-api-ts/main/packages/sdk/docs/recipes/testing.md): Mocking fetch to test code that uses the SDK
+- [Scraper: bulk-download seasons](https://raw.githubusercontent.com/andrewangelle/nhl-api-ts/main/packages/scraper/docs/recipes/bulk-download-seasons.md): scrapeSeasons, resuming, retryFailures, unattended runs, tuning
+- [Scraper: specific games](https://raw.githubusercontent.com/andrewangelle/nhl-api-ts/main/packages/scraper/docs/recipes/scrape-specific-games.md): scrapeGames, game-id format, building id lists with the SDK
+- [Scraper: load scraped data](https://raw.githubusercontent.com/andrewangelle/nhl-api-ts/main/packages/scraper/docs/recipes/load-scraped-data.md): Reading json.gz and csv output in Node, jq, DuckDB and pandas; joining pbp with shifts
 
 ## Reference
 

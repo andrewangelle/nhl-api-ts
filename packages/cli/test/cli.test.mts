@@ -6,7 +6,7 @@ import {
   mockFetch,
   queryOf,
   type Responder,
-} from '@nhl-api-ts/test-utils/fetch-mock';
+} from '@nhl-api-ts/sdk/test-utils/fetch-mock';
 import { MODULES } from '#src/commands.mjs';
 import { runCli } from '#src/run.mjs';
 

@@ -81,6 +81,51 @@ nhl-api-ts teams teams --compact | jq -r '.[].abbr'
 
 More one-liners are in [docs/cli-and-jq.md](docs/cli-and-jq.md).
 
+## Scraping
+
+`nhl-api-ts scrape` downloads play-by-play or shift chart data to disk, one
+file per game, using [`@nhl-api-ts/scraper`](../scraper/README.md). Games
+already on disk are skipped, so an interrupted run resumes where it stopped.
+It prints progress lines, not JSON.
+
+```bash
+nhl-api-ts scrape pbp    --seasons 20152016 20172018 --storage ./data --format csv
+nhl-api-ts scrape pbp    --games 2015020001 2016020001 --storage ./data
+nhl-api-ts scrape shifts --seasons 20152016 20172018 --storage ./data
+nhl-api-ts scrape shifts --games 2015020001,2016020001 --storage ./data
+nhl-api-ts scrape shifts --retry-failures --storage ./data
+```
+
+Sources are `pbp` (play-by-play) and `shifts` (shift charts). Pass exactly
+one of:
+
+| Option | Meaning |
+| --- | --- |
+| `--seasons <first> [last]` | Every game of a season range (`YYYYYYYY`) |
+| `--games <id...>` | These game ids |
+| `--retry-failures` | The games recorded in `<storage>/<source>-failures.json` |
+
+Values for `--seasons` and `--games` may be space or comma separated, with
+or without `=` (`--games=A B`, `--games A,B`).
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `--storage <dir>` | `./.nhl-api-scraper` | Storage directory |
+| `--format <format>` | `json.gz` | `json`, `json.gz` or `csv` |
+| `--concurrency <n>` | `2` | Parallel requests. Keep it at 2–3 to stay under the rate limit |
+| `--request-delay <ms>` | `1000` | Pause after each fetched game |
+| `--timeout <seconds>` | `30` | Request timeout |
+| `--debug` | | Log requests to stderr |
+
+See the [scraper README](../scraper/README.md#storage-layout) for the
+storage layout, the CSV columns and the failure files.
+
+Exit codes: `0` when the run completes, **including when some games
+failed**. Those are reported on stderr, recorded in the failures file and
+retried with `--retry-failures`. `1` when reading the season rules or
+listing a season's games fails after retries, or on a filesystem error. `2`
+on a usage error (unknown source, a bad season, game id or format).
+
 ## Exit codes
 
 | Exit | Meaning                                                        | stderr starts with |
