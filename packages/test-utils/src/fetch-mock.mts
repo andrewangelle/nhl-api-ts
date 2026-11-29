@@ -1,5 +1,4 @@
 import { mock } from 'node:test';
-import { createNHLClient, type NHLClient } from '#src/index.mjs';
 
 export type Responder = (url: string) => { status?: number; body?: unknown };
 
@@ -34,8 +33,4 @@ export function queryOf(url: string): Record<string, string> {
 /** The URL without its query string. */
 export function pathOf(url: string): string {
   return url.split('?')[0];
-}
-
-export function newClient(): NHLClient {
-  return createNHLClient();
 }

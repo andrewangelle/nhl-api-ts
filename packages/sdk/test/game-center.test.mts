@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it, mock } from 'node:test';
-import { calledUrls, mockFetch, newClient } from './fetch-mock.mts';
+import { calledUrls, mockFetch } from '@nhl-api-ts/test-utils/fetch-mock';
+import { createNHLClient, type NHLClient } from '#src/index.mjs';
 
 afterEach(() => mock.restoreAll());
 
@@ -8,11 +9,7 @@ const SHIFT_BASE =
   "https://api.nhle.com/stats/rest/en/shiftcharts?cayenneExp=gameId=2020020001 and ((duration != '00:00' and typeCode = 517) or typeCode != 517 )";
 
 describe('GameCenter', () => {
-  const cases: [
-    string,
-    (client: ReturnType<typeof newClient>) => Promise<unknown>,
-    string,
-  ][] = [
+  const cases: [string, (client: NHLClient) => Promise<unknown>, string][] = [
     [
       'boxscore',
       (client) => client.gameCenter.boxscore({ gameId: '2020020001' }),
@@ -103,7 +100,7 @@ describe('GameCenter', () => {
   for (const [name, call, url] of cases) {
     it(name, async () => {
       const fetchSpy = mockFetch();
-      await call(newClient());
+      await call(createNHLClient());
       assert.deepEqual(calledUrls(fetchSpy), [url]);
     });
   }

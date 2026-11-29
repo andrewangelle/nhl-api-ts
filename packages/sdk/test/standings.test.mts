@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it, mock } from 'node:test';
-import { calledUrls, mockFetch, newClient } from './fetch-mock.mts';
+import { calledUrls, mockFetch } from '@nhl-api-ts/test-utils/fetch-mock';
+import { createNHLClient } from '#src/index.mjs';
 
 afterEach(() => mock.restoreAll());
 
 describe('Standings', () => {
   it('leagueStandings defaults to now', async () => {
     const fetchSpy = mockFetch();
-    await newClient().standings.leagueStandings();
+    await createNHLClient().standings.leagueStandings();
     assert.deepEqual(calledUrls(fetchSpy), [
       'https://api-web.nhle.com/v1/standings/now',
     ]);
@@ -15,7 +16,7 @@ describe('Standings', () => {
 
   it('leagueStandings with a date', async () => {
     const fetchSpy = mockFetch();
-    await newClient().standings.leagueStandings({ date: '2024-01-01' });
+    await createNHLClient().standings.leagueStandings({ date: '2024-01-01' });
     assert.deepEqual(calledUrls(fetchSpy), [
       'https://api-web.nhle.com/v1/standings/2024-01-01',
     ]);
@@ -27,7 +28,7 @@ describe('Standings', () => {
         ? { body: { seasons: [{ id: 20222023, standingsEnd: '2023-04-14' }] } }
         : {},
     );
-    await newClient().standings.leagueStandings({
+    await createNHLClient().standings.leagueStandings({
       season: '20222023',
       date: '2020-01-01',
     });
@@ -40,7 +41,7 @@ describe('Standings', () => {
   it('leagueStandings rejects unknown seasons', async () => {
     mockFetch(() => ({ body: { seasons: [] } }));
     await assert.rejects(
-      newClient().standings.leagueStandings({ season: 19001901 }),
+      createNHLClient().standings.leagueStandings({ season: 19001901 }),
       {
         name: 'RangeError',
         message: 'Invalid Season Id 19001901',
@@ -50,9 +51,10 @@ describe('Standings', () => {
 
   it('seasonStandingManifest', async () => {
     const fetchSpy = mockFetch(() => ({ body: { seasons: [{ id: 1 }] } }));
-    assert.deepEqual(await newClient().standings.seasonStandingManifest(), [
-      { id: 1 },
-    ]);
+    assert.deepEqual(
+      await createNHLClient().standings.seasonStandingManifest(),
+      [{ id: 1 }],
+    );
     assert.deepEqual(calledUrls(fetchSpy), [
       'https://api-web.nhle.com/v1/standings-season',
     ]);

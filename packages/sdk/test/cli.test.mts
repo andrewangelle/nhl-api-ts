@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it, mock } from 'node:test';
-import { MODULES } from '#src/cli/commands.mjs';
-import { runCli } from '#src/cli/run.mjs';
-import { type ClientOptions, createNHLClient } from '#src/index.mjs';
 import {
   calledUrls,
   mockFetch,
   queryOf,
   type Responder,
-} from './fetch-mock.mts';
+} from '@nhl-api-ts/test-utils/fetch-mock';
+import { MODULES } from '#src/cli/commands.mjs';
+import { runCli } from '#src/cli/run.mjs';
+import { type ClientOptions, createNHLClient } from '#src/index.mjs';
 
 afterEach(() => mock.restoreAll());
 

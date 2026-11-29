@@ -3,10 +3,10 @@ import { afterEach, describe, it, mock } from 'node:test';
 import {
   calledUrls,
   mockFetch,
-  newClient,
   pathOf,
   queryOf,
-} from './fetch-mock.mts';
+} from '@nhl-api-ts/test-utils/fetch-mock';
+import { createNHLClient, type NHLClient } from '#src/index.mjs';
 
 afterEach(() => mock.restoreAll());
 
@@ -15,7 +15,7 @@ describe('Players', () => {
     const fetchSpy = mockFetch(() => ({
       body: { prospects: [{ name: 'Test Prospect' }] },
     }));
-    const result = await newClient().players.prospectsByTeam({
+    const result = await createNHLClient().players.prospectsByTeam({
       teamAbbr: 'BUF',
     });
     assert.deepEqual(calledUrls(fetchSpy), [
@@ -28,7 +28,7 @@ describe('Players', () => {
     const fetchSpy = mockFetch(() => ({
       body: { roster: [{ name: 'Test Player' }] },
     }));
-    const result = await newClient().players.playersByTeam({
+    const result = await createNHLClient().players.playersByTeam({
       teamAbbr: 'BUF',
       season: '20202021',
     });
@@ -40,7 +40,7 @@ describe('Players', () => {
 
   it('playersByTeam defaults to current', async () => {
     const fetchSpy = mockFetch();
-    await newClient().players.playersByTeam({ teamAbbr: 'BUF' });
+    await createNHLClient().players.playersByTeam({ teamAbbr: 'BUF' });
     assert.deepEqual(calledUrls(fetchSpy), [
       'https://api-web.nhle.com/v1/roster/BUF/current',
     ]);
@@ -48,7 +48,7 @@ describe('Players', () => {
 
   it('playerSpotlight', async () => {
     const fetchSpy = mockFetch(() => ({ body: [{ playerId: 1 }] }));
-    const result = await newClient().players.playerSpotlight();
+    const result = await createNHLClient().players.playerSpotlight();
     assert.deepEqual(result, [{ playerId: 1 }]);
     assert.deepEqual(calledUrls(fetchSpy), [
       'https://api-web.nhle.com/v1/player-spotlight',
@@ -58,7 +58,7 @@ describe('Players', () => {
   it('playersByTeam matches teams.teamRoster', async () => {
     const body = { roster: [{ name: 'Test Player', position: 'C' }] };
     const fetchSpy = mockFetch(() => ({ body }));
-    const client = newClient();
+    const client = createNHLClient();
     const players = await client.players.playersByTeam({
       teamAbbr: 'TOR',
       season: '20232024',
@@ -80,12 +80,10 @@ describe('Players: stats API search', () => {
   const PLAYERS = 'https://api.nhle.com/stats/rest/en/players';
 
   async function searchExp(
-    params: Parameters<
-      ReturnType<typeof newClient>['players']['playerSearch']
-    >[0],
+    params: Parameters<NHLClient['players']['playerSearch']>[0],
   ): Promise<string> {
     const fetchSpy = mockFetch();
-    await newClient().players.playerSearch(params);
+    await createNHLClient().players.playerSearch(params);
     const [url] = calledUrls(fetchSpy);
     assert.equal(pathOf(url), PLAYERS);
     return queryOf(url).cayenneExp;
@@ -131,15 +129,18 @@ describe('Players: stats API search', () => {
 
   it('returns the full page', async () => {
     mockFetch(() => ({ body: { data: [], total: 0 } }));
-    assert.deepEqual(await newClient().players.playerSearch({ name: 'zzz' }), {
-      data: [],
-      total: 0,
-    });
+    assert.deepEqual(
+      await createNHLClient().players.playerSearch({ name: 'zzz' }),
+      {
+        data: [],
+        total: 0,
+      },
+    );
   });
 
   it('sends sort, dir, start and repeats include/exclude', async () => {
     const fetchSpy = mockFetch();
-    await newClient().players.playerSearch({
+    await createNHLClient().players.playerSearch({
       teamId: 10,
       sort: 'lastName',
       dir: 'DESC',
@@ -154,7 +155,7 @@ describe('Players: stats API search', () => {
 
   it('omits empty include/exclude', async () => {
     const fetchSpy = mockFetch();
-    await newClient().players.playerSearch({
+    await createNHLClient().players.playerSearch({
       cayenneExp: 'id=8479318',
       include: [],
       exclude: [],
@@ -168,7 +169,7 @@ describe('Players: stats API search', () => {
     const fetchSpy = mockFetch();
     for (const params of [{}, { name: ' ', cayenneExp: '' }]) {
       await assert.rejects(
-        newClient().players.playerSearch(params),
+        createNHLClient().players.playerSearch(params),
         RangeError,
       );
     }

@@ -1,19 +1,23 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it, mock } from 'node:test';
+import {
+  calledUrls,
+  mockFetch,
+  pathOf,
+  queryOf,
+} from '@nhl-api-ts/test-utils/fetch-mock';
 import type {
   GoalieReportRows,
   GoalieReportType,
   SkaterReportRows,
   SkaterReportType,
 } from '#src/index.mjs';
-import { buildQuery, filter } from '#src/index.mjs';
 import {
-  calledUrls,
-  mockFetch,
-  newClient,
-  pathOf,
-  queryOf,
-} from './fetch-mock.mts';
+  buildQuery,
+  createNHLClient,
+  filter,
+  type NHLClient,
+} from '#src/index.mjs';
 
 afterEach(() => mock.restoreAll());
 
@@ -22,7 +26,7 @@ const STATS = 'https://api.nhle.com/stats/rest/';
 describe('Stats', () => {
   it('gametypesPerSeasonDirectoryByTeam', async () => {
     const fetchSpy = mockFetch(() => ({ body: [] }));
-    await newClient().stats.gametypesPerSeasonDirectoryByTeam({
+    await createNHLClient().stats.gametypesPerSeasonDirectoryByTeam({
       teamAbbr: 'BUF',
     });
     assert.deepEqual(calledUrls(fetchSpy), [
@@ -32,7 +36,7 @@ describe('Stats', () => {
 
   it('playerCareerStats', async () => {
     const fetchSpy = mockFetch();
-    await newClient().stats.playerCareerStats({ playerId: 8481528 });
+    await createNHLClient().stats.playerCareerStats({ playerId: 8481528 });
     assert.deepEqual(calledUrls(fetchSpy), [
       'https://api-web.nhle.com/v1/player/8481528/landing',
     ]);
@@ -43,7 +47,7 @@ describe('Stats', () => {
       const fetchSpy = mockFetch(() => ({
         body: { gameLog: [{ gameId: 1 }] },
       }));
-      const log = await newClient().stats.playerGameLog({
+      const log = await createNHLClient().stats.playerGameLog({
         playerId: '8481528',
         seasonId: '20232024',
         gameType,
@@ -57,7 +61,10 @@ describe('Stats', () => {
 
   it('playerGameLog defaults to now', async () => {
     const fetchSpy = mockFetch(() => ({ body: { gameLog: [] } }));
-    await newClient().stats.playerGameLog({ playerId: 8481528, gameType: 3 });
+    await createNHLClient().stats.playerGameLog({
+      playerId: 8481528,
+      gameType: 3,
+    });
     assert.deepEqual(calledUrls(fetchSpy), [
       'https://api-web.nhle.com/v1/player/8481528/game-log/now',
     ]);
@@ -65,7 +72,7 @@ describe('Stats', () => {
 
   it('playerGameLog defaults gameType to 2', async () => {
     const fetchSpy = mockFetch(() => ({ body: { gameLog: [] } }));
-    await newClient().stats.playerGameLog({
+    await createNHLClient().stats.playerGameLog({
       playerId: 8481528,
       seasonId: 20232024,
     });
@@ -79,7 +86,7 @@ describe('Stats', () => {
 
     it(`${method} defaults to current`, async () => {
       const fetchSpy = mockFetch();
-      await newClient().stats[method]({ gameType: 3 });
+      await createNHLClient().stats[method]({ gameType: 3 });
       assert.deepEqual(calledUrls(fetchSpy), [
         `https://api-web.nhle.com/v1/${kind}-stats-leaders/current`,
       ]);
@@ -87,7 +94,7 @@ describe('Stats', () => {
 
     it(`${method} with season, categories and limit`, async () => {
       const fetchSpy = mockFetch();
-      await newClient().stats[method]({
+      await createNHLClient().stats[method]({
         season: '20232024',
         gameType: 3,
         categories: ['goals', 'wins'],
@@ -103,7 +110,10 @@ describe('Stats', () => {
 
     it(`${method} omits empty categories`, async () => {
       const fetchSpy = mockFetch();
-      await newClient().stats[method]({ season: 20232024, categories: [] });
+      await createNHLClient().stats[method]({
+        season: 20232024,
+        categories: [],
+      });
       assert.deepEqual(calledUrls(fetchSpy), [
         `https://api-web.nhle.com/v1/${kind}-stats-leaders/20232024/2`,
       ]);
@@ -112,7 +122,7 @@ describe('Stats', () => {
 
   it('clubStats defaults to now', async () => {
     const fetchSpy = mockFetch();
-    await newClient().stats.clubStats({ teamAbbr: 'TOR' });
+    await createNHLClient().stats.clubStats({ teamAbbr: 'TOR' });
     assert.deepEqual(calledUrls(fetchSpy), [
       'https://api-web.nhle.com/v1/club-stats/TOR/now',
     ]);
@@ -120,7 +130,7 @@ describe('Stats', () => {
 
   it('clubStats with season and gameType', async () => {
     const fetchSpy = mockFetch();
-    await newClient().stats.clubStats({
+    await createNHLClient().stats.clubStats({
       teamAbbr: 'TOR',
       season: '20232024',
       gameType: 3,
@@ -132,7 +142,7 @@ describe('Stats', () => {
 
   it('teamSummary single year', async () => {
     const fetchSpy = mockFetch(() => ({ body: { data: [{ teamId: 1 }] } }));
-    const data = await newClient().stats.teamSummary({
+    const data = await createNHLClient().stats.teamSummary({
       startSeason: '20232024',
       endSeason: '20232024',
     });
@@ -152,7 +162,7 @@ describe('Stats', () => {
 
   it('teamSummary sorts aggregated rows by franchiseId, which they have instead of teamId', async () => {
     const fetchSpy = mockFetch(() => ({ body: { data: [] } }));
-    await newClient().stats.teamSummary({
+    await createNHLClient().stats.teamSummary({
       startSeason: '20222023',
       endSeason: '20232024',
       isAggregate: true,
@@ -165,7 +175,7 @@ describe('Stats', () => {
 
   it('teamSummary year range playoffs', async () => {
     const fetchSpy = mockFetch(() => ({ body: { data: [] } }));
-    await newClient().stats.teamSummary({
+    await createNHLClient().stats.teamSummary({
       startSeason: '20182019',
       endSeason: '20222023',
       gameTypeId: 3,
@@ -178,7 +188,7 @@ describe('Stats', () => {
 
   it('skaterStatsSummary', async () => {
     const fetchSpy = mockFetch(() => ({ body: { data: [] } }));
-    await newClient().stats.skaterStatsSummary({
+    await createNHLClient().stats.skaterStatsSummary({
       startSeason: '20232024',
       endSeason: '20232024',
     });
@@ -197,7 +207,7 @@ describe('Stats', () => {
 
   it('skaterStatsSummary with franchise', async () => {
     const fetchSpy = mockFetch(() => ({ body: { data: [] } }));
-    await newClient().stats.skaterStatsSummary({
+    await createNHLClient().stats.skaterStatsSummary({
       startSeason: '20232024',
       endSeason: '20232024',
       franchiseId: 19,
@@ -214,7 +224,7 @@ describe('Stats', () => {
       filter.franchise(5),
       filter.season('20232024', '20232024'),
     ]);
-    const result = await newClient().stats.skaterStatsWithQueryContext({
+    const result = await createNHLClient().stats.skaterStatsWithQueryContext({
       queryContext: context,
       reportType: 'realtime',
       aggregate: true,
@@ -236,7 +246,7 @@ describe('Stats', () => {
 
   it('goalieStatsSummary defaults', async () => {
     const fetchSpy = mockFetch(() => ({ body: { data: [{ playerId: 1 }] } }));
-    const data = await newClient().stats.goalieStatsSummary({
+    const data = await createNHLClient().stats.goalieStatsSummary({
       startSeason: '20232024',
     });
     assert.deepEqual(data, [{ playerId: 1 }]);
@@ -255,7 +265,7 @@ describe('Stats', () => {
 
   it('goalieStatsSummary prefixes franchise even with a custom cayenneExp', async () => {
     const fetchSpy = mockFetch(() => ({ body: {} }));
-    const data = await newClient().stats.goalieStatsSummary({
+    const data = await createNHLClient().stats.goalieStatsSummary({
       startSeason: '20222023',
       endSeason: '20232024',
       // @ts-expect-error unknown report names are rejected at compile time
@@ -292,7 +302,7 @@ assertType<Equals<keyof GoalieReportRows, GoalieReportType>>();
 describe('skaterStatsWithQueryContext fact filter', () => {
   it('drops the default fact filter for reports without gamesPlayed', async () => {
     const fetchSpy = mockFetch(() => ({ body: { data: [], total: 0 } }));
-    const client = newClient();
+    const client = createNHLClient();
     for (const reportType of ['shootout', 'penaltyShots'] as const) {
       await client.stats.skaterStatsWithQueryContext({
         queryContext: buildQuery([]),
@@ -317,7 +327,7 @@ describe('skaterStatsWithQueryContext fact filter', () => {
 describe('Stats response types', () => {
   it('reportType selects the row type', async () => {
     mockFetch(() => ({ body: { data: [], total: 0 } }));
-    const client = newClient();
+    const client = createNHLClient();
     const queryContext = buildQuery([filter.season('20232024', '20232024')]);
 
     const bios = await client.stats.skaterStatsWithQueryContext({
@@ -344,7 +354,7 @@ describe('Stats response types', () => {
 
   it('rejects mismatched parameters', async () => {
     mockFetch();
-    const client = newClient();
+    const client = createNHLClient();
     const queryContext = buildQuery([]);
 
     await client.stats.skaterStatsWithQueryContext({
@@ -365,11 +375,7 @@ describe('Stats response types', () => {
 });
 
 describe('Stats: stats API leaders and milestones', () => {
-  const cases: [
-    string,
-    (client: ReturnType<typeof newClient>) => Promise<unknown>,
-    string,
-  ][] = [
+  const cases: [string, (client: NHLClient) => Promise<unknown>, string][] = [
     [
       'skaterLeaders without a filter',
       (client) => client.stats.skaterLeaders({ attribute: 'points' }),
@@ -413,7 +419,7 @@ describe('Stats: stats API leaders and milestones', () => {
   for (const [name, call, resource] of cases) {
     it(name, async () => {
       const fetchSpy = mockFetch();
-      await call(newClient());
+      await call(createNHLClient());
       assert.deepEqual(calledUrls(fetchSpy), [`${STATS}${resource}`]);
     });
   }
@@ -422,13 +428,13 @@ describe('Stats: stats API leaders and milestones', () => {
     const row = { points: 215 };
     mockFetch(() => ({ body: { data: [row], total: 1 } }));
     assert.deepEqual(
-      await newClient().stats.skaterLeaders({ attribute: 'points' }),
+      await createNHLClient().stats.skaterLeaders({ attribute: 'points' }),
       [row],
     );
   });
 
   it('goalieMilestones returns [] without data', async () => {
     mockFetch();
-    assert.deepEqual(await newClient().stats.goalieMilestones(), []);
+    assert.deepEqual(await createNHLClient().stats.goalieMilestones(), []);
   });
 });

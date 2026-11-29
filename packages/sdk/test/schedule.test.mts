@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it, mock } from 'node:test';
-import { normalizeDate } from '#src/index.mjs';
-import { calledUrls, mockFetch, newClient } from './fetch-mock.mts';
+import { calledUrls, mockFetch } from '@nhl-api-ts/test-utils/fetch-mock';
+import { createNHLClient, type NHLClient, normalizeDate } from '#src/index.mjs';
 
 afterEach(() => mock.restoreAll());
 
@@ -10,13 +10,13 @@ const WEB = 'https://api-web.nhle.com/v1/';
 describe('Schedule', () => {
   it('dailySchedule with date', async () => {
     const fetchSpy = mockFetch();
-    await newClient().schedule.dailySchedule({ date: '2021-01-01' });
+    await createNHLClient().schedule.dailySchedule({ date: '2021-01-01' });
     assert.deepEqual(calledUrls(fetchSpy), [`${WEB}schedule/2021-01-01`]);
   });
 
   it('dailySchedule fixes non-padded dates', async () => {
     const fetchSpy = mockFetch();
-    await newClient().schedule.dailySchedule({ date: '2024-10-9' });
+    await createNHLClient().schedule.dailySchedule({ date: '2024-10-9' });
     assert.deepEqual(calledUrls(fetchSpy), [`${WEB}schedule/2024-10-09`]);
   });
 
@@ -24,7 +24,7 @@ describe('Schedule', () => {
     const fetchSpy = mockFetch();
     for (const date of ['2024-10-09-', '2024-02-30', '2024-13-01', 'today']) {
       await assert.rejects(
-        newClient().schedule.dailySchedule({ date }),
+        createNHLClient().schedule.dailySchedule({ date }),
         RangeError,
       );
     }
@@ -35,7 +35,7 @@ describe('Schedule', () => {
     const fetchSpy = mockFetch();
     const now = new Date();
     const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-    const result = await newClient().schedule.dailySchedule();
+    const result = await createNHLClient().schedule.dailySchedule();
     assert.deepEqual(calledUrls(fetchSpy), [`${WEB}schedule/${today}`]);
     assert.equal(result.date, today);
   });
@@ -51,7 +51,7 @@ describe('Schedule', () => {
         ],
       },
     }));
-    const result = await newClient().schedule.dailySchedule({
+    const result = await createNHLClient().schedule.dailySchedule({
       date: '2024-10-09',
     });
     assert.deepEqual(result, {
@@ -66,18 +66,14 @@ describe('Schedule', () => {
 
   it('dailySchedule omits games when no day matches', async () => {
     mockFetch(() => ({ body: { gameWeek: [] } }));
-    const result = await newClient().schedule.dailySchedule({
+    const result = await createNHLClient().schedule.dailySchedule({
       date: '2024-10-09',
     });
     assert.equal('games' in result, false);
     assert.equal('numberOfGames' in result, false);
   });
 
-  const cases: [
-    string,
-    (client: ReturnType<typeof newClient>) => Promise<unknown>,
-    string,
-  ][] = [
+  const cases: [string, (client: NHLClient) => Promise<unknown>, string][] = [
     [
       'weeklySchedule (date)',
       (client) => client.schedule.weeklySchedule({ date: '2021-01-01' }),
@@ -170,14 +166,14 @@ describe('Schedule', () => {
   for (const [name, call, resource] of cases) {
     it(name, async () => {
       const fetchSpy = mockFetch();
-      await call(newClient());
+      await call(createNHLClient());
       assert.deepEqual(calledUrls(fetchSpy), [`${WEB}${resource}`]);
     });
   }
 
   it('team schedules unwrap games', async () => {
     mockFetch(() => ({ body: { games: [{ id: 1 }] } }));
-    const client = newClient();
+    const client = createNHLClient();
     assert.deepEqual(
       await client.schedule.teamMonthlySchedule({ teamAbbr: 'BUF' }),
       [{ id: 1 }],
