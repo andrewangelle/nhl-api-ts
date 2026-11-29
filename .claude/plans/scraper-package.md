@@ -23,7 +23,7 @@ needs to be consulted.
   import { createNHLScraperClient } from '@nhl-api-ts/scraper';
 
   const scraper = createNHLScraperClient({
-    storagePath: './data',   // defaults to `${process.cwd()}/.nhl-api-scraper`
+    outDir: './data',   // defaults to `${process.cwd()}/.nhl-api-scraper`
     format: 'json.gz',       // 'json' | 'json.gz' | 'csv'
   });
 
@@ -96,12 +96,12 @@ These are the facts the port must keep:
    only affects per-game files. `game-ids/` and the failure files are always
    JSON. The skip check is per format: a game cached as `.json.gz` is fetched
    again when you ask for `csv`.
-3. **`storagePath`.** Defaults to `join(process.cwd(), '.nhl-api-scraper')`.
+3. **`outDir`.** Defaults to `join(process.cwd(), '.nhl-api-scraper')`.
    A relative path is resolved against `process.cwd()` when the client is
    created. Layout:
 
    ```
-   <storagePath>/
+   <outDir>/
      game-ids/<season>.json
      pbp/<season>/<gameId>.<ext>
      shifts/<season>/<gameId>.<ext>
@@ -158,7 +158,7 @@ These are the facts the port must keep:
     a direct path, which matters for failures from `scrapeGames` (a season
     re-run doesn't cover hand-picked ids) and costs no season-rules or
     schedule requests.
-    - It reads `<storagePath>/<source>-failures.json` and runs those ids
+    - It reads `<outDir>/<source>-failures.json` and runs those ids
       through the same path as `scrapeGames`. Output, labels, summary lines
       and the failure warning are the same.
     - The failure-file merge (decision 5) removes ids that now succeed and
@@ -615,7 +615,7 @@ export type ScraperFormat = (typeof ScraperFormats)[number];
 
 export interface ScraperOptions {
   /** Root directory for scraped data. Defaults to `<cwd>/.nhl-api-scraper`. */
-  storagePath?: string;
+  outDir?: string;
   /** Per-game file format. Defaults to 'json.gz'. */
   format?: ScraperFormat;
   /** Games fetched in parallel. Defaults to 2 (the API throttles around 3 req/s). */
@@ -633,7 +633,7 @@ export interface ScraperOptions {
 }
 
 export interface ScraperConfig {
-  readonly storagePath: string;
+  readonly outDir: string;
   readonly format: ScraperFormat;
   readonly concurrency: number;
   readonly requestDelayMs: number;
@@ -644,7 +644,7 @@ export interface ScraperConfig {
 
 export function resolveConfig(options: ScraperOptions = {}): ScraperConfig {
   const {
-    storagePath = join(process.cwd(), '.nhl-api-scraper'),
+    outDir = join(process.cwd(), '.nhl-api-scraper'),
     format = 'json.gz',
     concurrency = 2,
     requestDelayMs = 1000,
@@ -666,7 +666,7 @@ export function resolveConfig(options: ScraperOptions = {}): ScraperConfig {
   }
 
   return {
-    storagePath: isAbsolute(storagePath) ? storagePath : resolve(storagePath),
+    outDir: isAbsolute(outDir) ? outDir : resolve(outDir),
     format,
     concurrency,
     requestDelayMs,
@@ -933,15 +933,15 @@ export async function writeFileAtomic(path: string, data: string | Buffer) {
 }
 
 export function gameIdsPath(config: ScraperConfig, season: number) {
-  return join(config.storagePath, 'game-ids', `${season}.json`);
+  return join(config.outDir, 'game-ids', `${season}.json`);
 }
 
 export function gamePath(config: ScraperConfig, dir: string, season: number, gameId: number) {
-  return join(config.storagePath, dir, String(season), `${gameId}.${config.format}`);
+  return join(config.outDir, dir, String(season), `${gameId}.${config.format}`);
 }
 
 export function failuresPath(config: ScraperConfig, name: string) {
-  return join(config.storagePath, `${name}-failures.json`);
+  return join(config.outDir, `${name}-failures.json`);
 }
 
 /** Serializes one game's payload. `toCsv` is only called for the csv format. */
@@ -1595,11 +1595,11 @@ import { gunzipSync } from 'node:zlib';
 import { createNHLScraperClient, ScraperFormats } from '@nhl-api-ts/scraper';
 
 const gameId = process.argv[2] ?? '2023020280';
-const storagePath = await mkdtemp(join(tmpdir(), 'nhl-scraper-live-'));
+const outDir = await mkdtemp(join(tmpdir(), 'nhl-scraper-live-'));
 
 try {
   for (const format of ScraperFormats) {
-    const scraper = createNHLScraperClient({ storagePath, format });
+    const scraper = createNHLScraperClient({ outDir, format });
 
     for (const [name, source] of [['pbp', scraper.pbp], ['shifts', scraper.shiftChartData]] as const) {
       const first = await source.scrapeGames({ gameIds: [gameId] });
@@ -1614,7 +1614,7 @@ try {
       const retried = await source.retryFailures();
       assert.equal(retried.seasons.length, 0, `${name} ${format}: expected no retries`);
 
-      const seasonDir = join(storagePath, name, String(first.seasons[0].season));
+      const seasonDir = join(outDir, name, String(first.seasons[0].season));
       const [file] = (await readdir(seasonDir)).filter((entry) => entry.endsWith(`.${format}`));
       const raw = await readFile(join(seasonDir, file));
 
@@ -1634,7 +1634,7 @@ try {
     }
   }
 } finally {
-  await rm(storagePath, { recursive: true, force: true });
+  await rm(outDir, { recursive: true, force: true });
 }
 ```
 
@@ -1722,7 +1722,7 @@ nhl-api-ts scrape <source> (--seasons <first> [last] | --games <id> [id...] | --
   takes ≥ 1. `--retry-failures` is a boolean, maps to
   `scraper.<source>.retryFailures()`, and reads the failures file under
   `--storage`.
-- `--storage` maps to `storagePath` and `--format` to `format`. Both are
+- `--storage` maps to `outDir` and `--format` to `format`. Both are
   optional and the library supplies the defaults.
 - `--timeout` / `--debug` reuse the global meaning. The scraper's timeout
   default is 30, not the CLI's 10. `--compact` and `--no-follow-redirects`
