@@ -13,7 +13,7 @@ pnpm typecheck:test
 
 For each sample group, `fixtures` picks the largest successful sample from
 `.api-types/raw/`, trims it and writes it to
-`packages/nhl-api-ts/test/fixtures/<module>.mts`, typed with the response
+`packages/sdk/test/fixtures/<module>.mts`, typed with the response
 interface:
 
 ```ts
@@ -45,9 +45,9 @@ Things to know:
 pnpm openapi:schemas
 ```
 
-This reads the interfaces in `packages/nhl-api-ts/src/types/` (with the same
+This reads the interfaces in `packages/sdk/src/types/` (with the same
 ts-morph loader as conform, so imported and aliased names resolve through the
-type checker) and rewrites two blocks in `packages/nhl-api-ts/openapi.yaml`:
+type checker) and rewrites two blocks in `packages/sdk/openapi.yaml`:
 
 ```yaml
     # BEGIN GENERATED SCHEMAS (pnpm openapi:schemas)

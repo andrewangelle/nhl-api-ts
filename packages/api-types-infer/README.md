@@ -1,8 +1,8 @@
 # api-types-infer
 
 Private, unpublished tooling for maintaining the response types of
-[`nhl-api-ts`](../nhl-api-ts). The NHL API is undocumented, so the
-types in `packages/nhl-api-ts/src/types/` are derived from probing the live api.
+[`@nhl-api-ts/sdk`](../sdk). The NHL API is undocumented, so the
+types in `packages/sdk/src/types/` are derived from probing the live api.
 
 It does five things:
 
@@ -24,10 +24,10 @@ API in CI.
 samples.mts ──fetch──▶ .api-types/raw/ ──infer──▶ .api-types/report/  (path tables)
  (SDK calls)                 │                     .api-types/draft/   (draft interfaces)
                              │                     shapes/             (committed baseline)
-                             ├──conform──▶ findings vs nhl-api-ts/src/types/ (--fix edits them)
-                             └──fixtures──▶ nhl-api-ts/test/fixtures/
+                             ├──conform──▶ findings vs sdk/src/types/ (--fix edits them)
+                             └──fixtures──▶ sdk/test/fixtures/
 
-nhl-api-ts/src/types/ ──openapi──▶ nhl-api-ts/openapi.yaml (generated blocks)
+sdk/src/types/ ──openapi──▶ sdk/openapi.yaml (generated blocks)
 ```
 
 1. **Sample matrix** (`src/samples.mts`). A declarative list of SDK calls that
@@ -70,10 +70,10 @@ nhl-api-ts/src/types/ ──openapi──▶ nhl-api-ts/openapi.yaml (generated 
    widened values into `shapes/`.
 6. **Fixtures** (`src/fixtures.mts`). Trims cached responses to one item per
    array (one per variant for tagged unions) and writes them to
-   `packages/nhl-api-ts/test/fixtures/<module>.mts`, each declared with its
+   `packages/sdk/test/fixtures/<module>.mts`, each declared with its
    response type.
 7. **OpenAPI** (`src/openapi.mts`). Reads the interfaces in
-   `packages/nhl-api-ts/src/types/` with the same ts-morph loader as conform
+   `packages/sdk/src/types/` with the same ts-morph loader as conform
    and rewrites only the blocks between
    `BEGIN GENERATED` / `END GENERATED` in `openapi.yaml`. The test in
    `test/openapi.test.mts` fails if that file is stale.
@@ -130,7 +130,7 @@ pnpm openapi:schemas      # regenerate openapi.yaml response schemas
 2. `pnpm api-types:fetch --only <module>.<method>` then `pnpm api-types:infer`.
 3. Read `.api-types/report/<endpoint>.md` and copy what you need from
    `.api-types/draft/<endpoint>.mts` into
-   `packages/nhl-api-ts/src/types/<module>.mts`. The draft is a starting
+   `packages/sdk/src/types/<module>.mts`. The draft is a starting
    point: rename interfaces, reuse existing ones and add JSDoc.
 4. `pnpm api-types:fixtures`, then `pnpm typecheck:test` and
    `pnpm typecheck:types`.

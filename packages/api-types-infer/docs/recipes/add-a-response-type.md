@@ -61,7 +61,7 @@ Open the two files `infer` wrote for the endpoint:
 - `.api-types/draft/misc.partnerGameOdds.mts`: draft interfaces.
 
 Copy what you need from the draft into
-`packages/nhl-api-ts/src/types/misc.mts`, then:
+`packages/sdk/src/types/misc.mts`, then:
 
 - Reuse existing shared types (`LocalizedString`, `TeamLogo`, ...) instead of
   the draft's copies.
@@ -95,5 +95,5 @@ If the endpoint has a new named response, add it to `RESPONSES` in
 ## 6. Commit
 
 Commit the type, `shapes/misc.partnerGameOdds.json`, the fixture in
-`packages/nhl-api-ts/test/fixtures/` and `openapi.yaml`. `.api-types/` is
+`packages/sdk/test/fixtures/` and `openapi.yaml`. `.api-types/` is
 gitignored.

@@ -18,7 +18,7 @@ pnpm test
 
 This is a pnpm workspace with two packages:
 
-- `packages/nhl-api-ts`: the SDK and CLI, published to npm as `nhl-api-ts`.
+- `packages/sdk`: the SDK and CLI, published to npm as `@nhl-api-ts/sdk`.
 - `packages/api-types-infer`: private tooling that derives the SDK's response
   types from live API responses. Never published.
 
@@ -30,7 +30,7 @@ sources directly through Node's type stripping and the `source` export
 condition:
 
 ```bash
-node --conditions=source packages/nhl-api-ts/src/cli.mts teams teams --compact
+node --conditions=source packages/sdk/src/cli.mts teams teams --compact
 ```
 
 ## Checks
@@ -57,26 +57,26 @@ staged files.
 
 1. Branch from `main`.
 2. Make the change, with tests. Tests mock `fetch` and never call the real
-   API. See `packages/nhl-api-ts/test/fetch-mock.mts` and any existing
+   API. See `packages/sdk/test/fetch-mock.mts` and any existing
    `test/*.test.mts`.
 3. If the public API changed, run `pnpm api:report` and commit the updated
-   `packages/nhl-api-ts/api-report.md`. Reviewers read its diff to see API changes.
-4. Update the docs that cover your change, all under `packages/nhl-api-ts/`:
+   `packages/sdk/api-report.md`. Reviewers read its diff to see API changes.
+4. Update the docs that cover your change, all under `packages/sdk/`:
    `README.md`, `docs/`, `openapi.yaml` for new HTTP paths, `examples/` if
    they're affected, and `skills/nhl-api-ts/SKILL.md` for usage guidance. Then
    run `pnpm docs:llms`.
 5. Add a changeset: `pnpm changeset`. Pick `patch`, `minor` or `major` and
    write one line for the changelog. Breaking changes also need a section in
-   [MIGRATION.md](packages/nhl-api-ts/MIGRATION.md) with before/after code.
+   [MIGRATION.md](packages/sdk/MIGRATION.md) with before/after code.
 6. Open a PR against `main`.
 
 ### Response types and api-types-infer
 
-Response types in `packages/nhl-api-ts/src/types/` are derived from live API
+Response types in `packages/sdk/src/types/` are derived from live API
 responses. The tools live in `packages/api-types-infer` and are run from the
 repository root. None of them call the API in CI. `.api-types/` and `shapes/`
 are in `packages/api-types-infer`; `src/types/`, `test/fixtures/` and
-`openapi.yaml` are in `packages/nhl-api-ts`:
+`openapi.yaml` are in `packages/sdk`:
 
 ```bash
 pnpm api-types:fetch       # run the sample matrix, cache raw responses in .api-types/
@@ -101,7 +101,7 @@ later or refetch them with `pnpm api-types:fetch --refresh --only <endpoint>`.
 `shapes/` and SDK types. `--only <prefix>...` limits the run to some modules or
 endpoints (`pnpm api-types:check --replay --only edge gameCenter`). Refresh the cache
 (`pnpm api-types:fetch --refresh`), let `pnpm api-types:conform --fix --write`
-apply the mechanical fixes to `packages/nhl-api-ts/src/types/`, handle the
+apply the mechanical fixes to `packages/sdk/src/types/`, handle the
 rest by hand, then update `packages/api-types-infer/shapes/`
 (`pnpm api-types:infer`) and the fixtures (`pnpm api-types:fixtures`), and run
 `pnpm openapi:schemas` and `pnpm typecheck:test`. A test in
@@ -110,7 +110,7 @@ rest by hand, then update `packages/api-types-infer/shapes/`
 ### Adding an endpoint
 
 See "Adding or changing an endpoint" in [AGENTS.md](AGENTS.md#adding-or-changing-an-endpoint).
-In short (paths under `packages/nhl-api-ts/`): SDK method + JSDoc, CLI
+In short (paths under `packages/sdk/`): SDK method + JSDoc, CLI
 command in `src/cli/commands.mts`, a URL test, README entry, `openapi.yaml`
 path, and the regenerated reports.
 
@@ -127,8 +127,8 @@ path, and the regenerated reports.
 
 Releases are automated with [Changesets](https://github.com/changesets/changesets).
 When changesets merge to `main`, the release workflow opens a
-"chore: version packages" PR. Merging that PR publishes `nhl-api-ts` to npm and
-creates a GitHub release tagged `nhl-api-ts@<version>`. `api-types-infer` is
+"chore: version packages" PR. Merging that PR publishes `@nhl-api-ts/sdk` to npm and
+creates a GitHub release tagged `@nhl-api-ts/sdk@<version>`. `api-types-infer` is
 private, so Changesets never versions, tags or publishes it
 (`privatePackages` in `.changeset/config.json`).
 

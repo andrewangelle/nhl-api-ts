@@ -1,6 +1,6 @@
 /**
  * Checks the cached raw samples against the declared SDK types in
- * `nhl-api-ts/src/types/` and prints the mismatches, grouped by declaration.
+ * `packages/sdk/src/types/` and prints the mismatches, grouped by declaration.
  * Exits 1 when any error-severity finding remains. Also regenerates the
  * drafts beside the raw dir, so report lines point at drafts from the same
  * samples.

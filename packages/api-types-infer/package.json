@@ -2,7 +2,7 @@
   "name": "api-types-infer",
   "version": "0.0.0",
   "private": true,
-  "description": "Infers and checks the nhl-api-ts response types against the live NHL API. Not published.",
+  "description": "Infers and checks the @nhl-api-ts/sdk response types against the live NHL API. Not published.",
   "license": "MIT",
   "type": "module",
   "imports": {
@@ -22,7 +22,7 @@
     "typecheck": "pnpm exec tsc -p ."
   },
   "dependencies": {
-    "nhl-api-ts": "workspace:*"
+    "@nhl-api-ts/sdk": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26.2.0",

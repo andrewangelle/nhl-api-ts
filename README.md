@@ -6,11 +6,11 @@ This repository is a pnpm workspace:
 
 | Package | Description |
 | --- | --- |
-| [`nhl-api-ts`](packages/nhl-api-ts) | The SDK and CLI, published to npm. Start with its [README](packages/nhl-api-ts/README.md). |
+| [`@nhl-api-ts/sdk`](packages/sdk) | The SDK and CLI, published to npm. Start with its [README](packages/sdk/README.md). |
 | [`api-types-infer`](packages/api-types-infer) | Private tooling that derives the SDK's response types from live API responses. Not published. |
 
 ```bash
-npm install nhl-api-ts
+npm install @nhl-api-ts/sdk
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to develop, and [AGENTS.md](AGENTS.md)

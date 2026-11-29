@@ -57,4 +57,4 @@ jobs:
         run: |
           pnpm api:report
           pnpm docs:llms
-          git diff --exit-code -- packages/nhl-api-ts/api-report.md packages/nhl-api-ts/llms-full.txt
+          git diff --exit-code -- packages/sdk/api-report.md packages/sdk/llms-full.txt

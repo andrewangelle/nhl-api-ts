@@ -4,9 +4,9 @@ import type { Snapshot } from '#src/shape.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 
-/** Root of the nhl-api-ts package, resolved through the workspace dependency. */
+/** Root of the @nhl-api-ts/sdk package, resolved through the workspace dependency. */
 export const SDK_DIR = fileURLToPath(
-  new URL('./', import.meta.resolve('nhl-api-ts/package.json')),
+  new URL('./', import.meta.resolve('@nhl-api-ts/sdk/package.json')),
 );
 
 export const CACHE_DIR = `${root}.api-types`;

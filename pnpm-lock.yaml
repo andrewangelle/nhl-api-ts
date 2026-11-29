@@ -190,9 +190,9 @@ importers:
 
   packages/api-types-infer:
     dependencies:
-      nhl-api-ts:
+      '@nhl-api-ts/sdk':
         specifier: workspace:*
-        version: link:../nhl-api-ts
+        version: link:../sdk
     devDependencies:
       '@types/node':
         specifier: ^26.2.0
@@ -207,7 +207,7 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2
 
-  packages/nhl-api-ts:
+  packages/sdk:
     devDependencies:
       '@microsoft/api-extractor':
         specifier: ^7.59.4

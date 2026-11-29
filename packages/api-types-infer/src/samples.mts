@@ -7,7 +7,7 @@ import {
   type GoalieReportRows,
   type NHLClient,
   type SkaterReportRows,
-} from 'nhl-api-ts';
+} from '@nhl-api-ts/sdk';
 
 export interface Sample {
   /** `<module>.<method>`, also the folder name under `.api-types/raw`. */
