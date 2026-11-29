@@ -208,9 +208,6 @@ and network failures propagate from `fetch`. The full list is in
 
 ## CLI
 
-Every SDK method is also a CLI command:
-`nhl-api-ts <module> <command> [args] [options]`. Module and command names are
-the kebab-case SDK names (`gameCenter.playByPlay` becomes
-`game-center play-by-play`). Output is JSON on stdout. Exit codes: `0` ok,
-`1` API or network error, `2` usage error. See
-[recipes/cli-and-jq.md](recipes/cli-and-jq.md).
+Every SDK method is also a command in [`@nhl-api-ts/cli`](https://github.com/andrewangelle/nhl-api-ts/tree/main/packages/cli).
+Its [README](https://github.com/andrewangelle/nhl-api-ts/tree/main/packages/cli#readme) covers the command mapping and exit codes, and
+[CLI and jq](https://github.com/andrewangelle/nhl-api-ts/blob/main/packages/cli/docs/cli-and-jq.md) has one-liners.

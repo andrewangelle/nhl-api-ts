@@ -16,9 +16,11 @@ pnpm install          # also installs the husky pre-commit hook
 pnpm test
 ```
 
-This is a pnpm workspace with three packages:
+This is a pnpm workspace with four packages:
 
-- `packages/sdk`: the SDK and CLI, published to npm as `@nhl-api-ts/sdk`.
+- `packages/sdk`: the SDK, published to npm as `@nhl-api-ts/sdk`.
+- `packages/cli`: the CLI (`nhl-api-ts` command), published to npm as
+  `@nhl-api-ts/cli`. It depends on the SDK.
 - `packages/api-types-infer`: private tooling that derives the SDK's response
   types from live API responses. Never published.
 - `packages/test-utils`: private test helpers (the `fetch` mock) shared by the
@@ -32,7 +34,7 @@ sources directly through Node's type stripping and the `source` export
 condition:
 
 ```bash
-node --conditions=source packages/sdk/src/cli.mts teams teams --compact
+node --conditions=source packages/cli/src/cli.mts teams teams --compact
 ```
 
 ## Checks
@@ -113,7 +115,7 @@ rest by hand, then update `packages/api-types-infer/shapes/`
 
 See "Adding or changing an endpoint" in [AGENTS.md](AGENTS.md#adding-or-changing-an-endpoint).
 In short (paths under `packages/sdk/`): SDK method + JSDoc, CLI
-command in `src/cli/commands.mts`, a URL test, README entry, `openapi.yaml`
+command in `packages/cli/src/commands.mts`, a URL test, README entry, `openapi.yaml`
 path, and the regenerated reports.
 
 ## Code style
@@ -129,9 +131,11 @@ path, and the regenerated reports.
 
 Releases are automated with [Changesets](https://github.com/changesets/changesets).
 When changesets merge to `main`, the release workflow opens a
-"chore: version packages" PR. Merging that PR publishes `@nhl-api-ts/sdk` to npm and
-creates a GitHub release tagged `@nhl-api-ts/sdk@<version>`. `api-types-infer` is
-private, so Changesets never versions, tags or publishes it
+"chore: version packages" PR. Merging that PR publishes the changed packages
+(`@nhl-api-ts/sdk`, `@nhl-api-ts/cli`) to npm and creates a GitHub release
+for each, tagged `<package>@<version>`. The two are versioned independently.
+`api-types-infer` and `test-utils` are private, so Changesets never versions,
+tags or publishes them
 (`privatePackages` in `.changeset/config.json`).
 
 ## Reporting issues

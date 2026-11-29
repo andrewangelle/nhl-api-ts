@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it, mock } from 'node:test';
+import { type ClientOptions, createNHLClient } from '@nhl-api-ts/sdk';
 import {
   calledUrls,
   mockFetch,
   queryOf,
   type Responder,
 } from '@nhl-api-ts/test-utils/fetch-mock';
-import { MODULES } from '#src/cli/commands.mjs';
-import { runCli } from '#src/cli/run.mjs';
-import { type ClientOptions, createNHLClient } from '#src/index.mjs';
+import { MODULES } from '#src/commands.mjs';
+import { runCli } from '#src/run.mjs';
 
 afterEach(() => mock.restoreAll());
 
@@ -91,7 +91,10 @@ describe('cli', () => {
   it('prints the version', async () => {
     const { code, stdout } = await run(['--version']);
     assert.equal(code, 0);
-    assert.match(stdout, /^\d+\.\d+\.\d+/);
+    assert.match(
+      stdout,
+      /^@nhl-api-ts\/cli \d+\.\d+\.\d+ \(sdk \d+\.\d+\.\d+\)$/,
+    );
   });
 
   it('accepts required args positionally or as flags', async () => {

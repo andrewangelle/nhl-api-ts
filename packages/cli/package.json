@@ -1,0 +1,52 @@
+{
+  "name": "@nhl-api-ts/cli",
+  "version": "0.0.0",
+  "description": "Command line tool for the NHL API and NHL EDGE stats. Prints JSON.",
+  "keywords": [
+    "nhl",
+    "api",
+    "hockey",
+    "sports",
+    "edge",
+    "stats",
+    "cli"
+  ],
+  "author": "andrewangelle@gmail.com",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/andrewangelle/nhl-api-ts.git",
+    "directory": "packages/cli"
+  },
+  "type": "module",
+  "imports": {
+    "#src/*.mjs": {
+      "source": "./src/*.mts",
+      "types": "./dist/*.d.mts",
+      "default": "./dist/*.mjs"
+    }
+  },
+  "bin": {
+    "nhl-api-ts": "dist/cli.mjs"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "pnpm exec tsc",
+    "test": "node --conditions=source --test \"test/**/*.test.mts\"",
+    "typecheck": "pnpm exec tsc --noEmit",
+    "typecheck:test": "pnpm exec tsc -p test"
+  },
+  "dependencies": {
+    "@nhl-api-ts/sdk": "workspace:^"
+  },
+  "devDependencies": {
+    "@nhl-api-ts/test-utils": "workspace:*",
+    "@types/node": "^26.2.0",
+    "typescript": "^7.0.2"
+  }
+}

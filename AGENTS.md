@@ -5,7 +5,7 @@ Instructions for coding agents working in this repository. Humans should read
 
 ## What this is
 
-`nhl-api-ts` is a TypeScript SDK **and** CLI for the public, unauthenticated
+`nhl-api-ts` is a TypeScript SDK and a separate CLI for the public, unauthenticated
 NHL web API (`api-web.nhle.com`) and stats API (`api.nhle.com/stats/rest`).
 It has no runtime dependencies. It runs on Node.js >= 24 and ships as ESM only.
 It is a port of [nhl-api-py](https://github.com/coreyjs/nhl-api-py).
@@ -15,8 +15,11 @@ idiomatic TypeScript over parity with the Python original.
 
 The repository is a pnpm workspace:
 
-- `packages/sdk`: the SDK and CLI, published to npm as `@nhl-api-ts/sdk`. Paths
-  in this file are relative to this package unless noted.
+- `packages/sdk`: the SDK, published to npm as `@nhl-api-ts/sdk`. Paths in
+  this file are relative to this package unless noted.
+- `packages/cli`: the CLI, published to npm as `@nhl-api-ts/cli` (bin
+  `nhl-api-ts`). It depends on `@nhl-api-ts/sdk` (`workspace:^`) and imports
+  only its public exports.
 - `packages/api-types-infer`: private (never published) tooling that infers
   the response types from live responses, writes the SDK's test fixtures and
   generates the response schemas in the SDK's `openapi.yaml`. It depends on
@@ -34,12 +37,12 @@ Run these from the repository root. They forward to the packages with
 pnpm install
 pnpm test                    # node:test in every package, runs src/*.mts directly (--conditions=source)
 pnpm typecheck               # tsc --noEmit on every package
-pnpm typecheck:test          # typecheck the SDK tests
+pnpm typecheck:test          # typecheck the SDK and CLI tests
 pnpm typecheck:examples      # typecheck the SDK examples/
 pnpm typecheck:types         # typecheck the response-type augmentation test (test/types)
 pnpm typecheck:scripts       # typecheck the SDK build scripts (scripts/)
 pnpm lint:check              # biome; `pnpm lint:fix` to autofix
-pnpm build                   # emits packages/sdk/dist/
+pnpm build                   # emits packages/sdk/dist/ and packages/cli/dist/
 pnpm api:report              # regenerate api-report.md (builds first)
 pnpm docs:llms               # regenerate llms-full.txt from llms.txt
 pnpm api-types:fetch         # api-types-infer: cache live responses (network; never in CI)
@@ -52,7 +55,7 @@ pnpm api-types:check --replay --terse   # re-report the last check run, per-shap
 pnpm api-types:check --replay --only edge gameCenter   # same, limited to shapes with these key prefixes
 pnpm api-types:check --replay --accept   # merge the last run's + paths and widened values into shapes/
 pnpm openapi:schemas         # api-types-infer: regenerate openapi.yaml response schemas
-node --conditions=source packages/sdk/src/cli.mts --help   # run the CLI from source
+node --conditions=source packages/cli/src/cli.mts --help   # run the CLI from source
 ```
 
 Run a single test file from `packages/sdk` with
@@ -86,9 +89,6 @@ packages/sdk/
     types/             response interfaces, one file per module. Public API (see below)
     api/<module>.mts   one class per client.<module> (teams, schedule, edge, ...)
     api/query/         QueryBuilder, *Query filters, default sorts
-    cli.mts            bin entry (#!/usr/bin/env node)
-    cli/commands.mts   MODULES: the CLI spec for every SDK method
-    cli/run.mts        argument parsing, help, exit codes
   test/                one *.test.mts per module
     fixtures/          typed fixtures written by `pnpm api-types:fixtures`
     types/             response-type augmentation test (`pnpm typecheck:types`)
@@ -98,6 +98,15 @@ packages/sdk/
   skills/nhl-api-ts/   SKILL.md, the agent skill (linked from llms.txt)
   openapi.yaml         every HTTP path the SDK calls; response schemas are generated
   llms.txt             index for LLMs; llms-full.txt is generated from it
+packages/cli/
+  src/
+    cli.mts            bin entry (#!/usr/bin/env node)
+    commands.mts       MODULES: the CLI spec for every SDK method
+    run.mts            argument parsing, help, --version, exit codes
+    colors.mts         help-text styling
+  test/cli.test.mts    runCli tests, incl. "exposes every SDK method as a command"
+  docs/                cli-and-jq.md
+  README.md            install, command mapping, options, exit codes
 ```
 
 Paths in the rest of this file (`src/`, `test/`, `docs/`, ...) are relative to
@@ -138,15 +147,16 @@ Paths in the rest of this file (`src/`, `test/`, `docs/`, ...) are relative to
   `NHLApiException` subclass (see `docs/errors.md`). Don't add new error types
   without updating `docs/errors.md`.
 - `helpers` write progress to **stderr** (`console.error`) so CLI stdout stays
-  pure JSON. Never `console.log` from `src/`.
+  pure JSON. Never `console.log` from the SDK's `src/`. (The CLI writes JSON
+  to stdout on purpose, through the `CliIO` it is given.)
 
 ## Adding or changing an endpoint
 
 1. Add the method to the module class in `src/api/<module>.mts`, with a JSDoc
    block that has `@param params.x` lines and an `@example` that shows the
    real URL or an SDK call.
-2. Add a matching `CommandSpec` in `src/cli/commands.mts`.
-   `test/cli.test.mts` ("exposes every SDK method as a command") fails if an
+2. Add a matching `CommandSpec` in `packages/cli/src/commands.mts`.
+   `packages/cli/test/cli.test.mts` ("exposes every SDK method as a command") fails if an
    SDK method has no CLI command. That test lists methods from the class
    prototype, so if you add a **private** helper method, add its name to the
    exclusion list in the test.
@@ -165,7 +175,7 @@ Paths in the rest of this file (`src/`, `test/`, `docs/`, ...) are relative to
 - Tests never hit the network. Use `mockFetch(responder)` from
   `@nhl-api-ts/test-utils/fetch-mock` and `afterEach(() => mock.restoreAll())`.
 - Assert on the full URL string. The URL is the contract with the NHL API.
-- CLI tests call `runCli(argv, io)` with captured stdout/stderr and check the
+- CLI tests (`packages/cli/test/`) call `runCli(argv, io)` with captured stdout/stderr and check the
   exit code: `0` ok, `1` API/network error, `2` usage error.
 
 ## Generated files: do not edit by hand
