@@ -1,5 +1,17 @@
 # @nhl-api-ts/cli
 
+## 0.2.0
+
+### Minor Changes
+
+- [#21](https://github.com/andrewangelle/nhl-api-ts/pull/21) [`91c3588`](https://github.com/andrewangelle/nhl-api-ts/commit/91c358850ef77e1eab801b198774c20d70c21225) Thanks [@andrewangelle](https://github.com/andrewangelle)! - Add the `scrape` command: `nhl-api-ts scrape pbp|shifts (--seasons <first> [last] | --games <id...> | --retry-failures) [--storage <dir>] [--format json|json.gz|csv]`. It runs `@nhl-api-ts/scraper`.
+
+### Patch Changes
+
+- Updated dependencies [[`91c3588`](https://github.com/andrewangelle/nhl-api-ts/commit/91c358850ef77e1eab801b198774c20d70c21225), [`91c3588`](https://github.com/andrewangelle/nhl-api-ts/commit/91c358850ef77e1eab801b198774c20d70c21225)]:
+  - @nhl-api-ts/scraper@0.1.0
+  - @nhl-api-ts/sdk@0.4.1
+
 ## 0.1.0
 
 ### Minor Changes
