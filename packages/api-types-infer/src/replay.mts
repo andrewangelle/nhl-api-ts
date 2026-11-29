@@ -13,7 +13,7 @@
  * `--fix` prints the diffs the codemod would make (all propose, in snapshot mode).
  */
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { applyFixes, planFixes, unifiedDiff } from '#src/codemod.mjs';
 import { type ConformResult, conformShapes } from '#src/conformance.mjs';
@@ -87,7 +87,10 @@ if (import.meta.main) {
   git('worktree', 'add', '--detach', worktree, typesRev);
 
   try {
-    const sdkDir = `${worktree}/packages/nhl-api-ts/`;
+    // Revisions from before the package rename keep the SDK in packages/nhl-api-ts.
+    const sdkDir = existsSync(`${worktree}/packages/sdk/`)
+      ? `${worktree}/packages/sdk/`
+      : `${worktree}/packages/nhl-api-ts/`;
     const declarations = Declarations.fromSdk(sdkDir);
     const result = conformShapes(shapesAt(shapesRev, only), declarations, {
       snapshot: true,

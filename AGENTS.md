@@ -15,12 +15,12 @@ idiomatic TypeScript over parity with the Python original.
 
 The repository is a pnpm workspace:
 
-- `packages/nhl-api-ts`: the SDK and CLI, published to npm as `nhl-api-ts`
-  (unscoped). Paths in this file are relative to this package unless noted.
+- `packages/sdk`: the SDK and CLI, published to npm as `@nhl-api-ts/sdk`. Paths
+  in this file are relative to this package unless noted.
 - `packages/api-types-infer`: private (never published) tooling that infers
   the response types from live responses, writes the SDK's test fixtures and
   generates the response schemas in the SDK's `openapi.yaml`. It depends on
-  `nhl-api-ts` via `workspace:*` and imports it by package name.
+  `@nhl-api-ts/sdk` via `workspace:*` and imports it by package name.
 
 ## Commands
 
@@ -36,7 +36,7 @@ pnpm typecheck:examples      # typecheck the SDK examples/
 pnpm typecheck:types         # typecheck the response-type augmentation test (test/types)
 pnpm typecheck:scripts       # typecheck the SDK build scripts (scripts/)
 pnpm lint:check              # biome; `pnpm lint:fix` to autofix
-pnpm build                   # emits packages/nhl-api-ts/dist/
+pnpm build                   # emits packages/sdk/dist/
 pnpm api:report              # regenerate api-report.md (builds first)
 pnpm docs:llms               # regenerate llms-full.txt from llms.txt
 pnpm api-types:fetch         # api-types-infer: cache live responses (network; never in CI)
@@ -49,10 +49,10 @@ pnpm api-types:check --replay --terse   # re-report the last check run, per-shap
 pnpm api-types:check --replay --only edge gameCenter   # same, limited to shapes with these key prefixes
 pnpm api-types:check --replay --accept   # merge the last run's + paths and widened values into shapes/
 pnpm openapi:schemas         # api-types-infer: regenerate openapi.yaml response schemas
-node --conditions=source packages/nhl-api-ts/src/cli.mts --help   # run the CLI from source
+node --conditions=source packages/sdk/src/cli.mts --help   # run the CLI from source
 ```
 
-Run a single test file from `packages/nhl-api-ts` with
+Run a single test file from `packages/sdk` with
 `node --conditions=source --test test/teams.test.mts`.
 
 Before you finish a change, run (from the root):
@@ -70,7 +70,7 @@ packages/api-types-infer/
   shapes/              committed shape snapshots, the drift baseline
   test/                conform/codemod tests, openapi.yaml staleness test
   .api-types/          cached raw responses, reports, drafts (gitignored)
-packages/nhl-api-ts/
+packages/sdk/
   src/
     index.mts          public barrel. Everything exported here is public API
     nhl-client.mts     NHLClient: builds config + HttpClient, wires modules
@@ -96,7 +96,7 @@ packages/nhl-api-ts/
 ```
 
 Paths in the rest of this file (`src/`, `test/`, `docs/`, ...) are relative to
-`packages/nhl-api-ts/`.
+`packages/sdk/`.
 
 ## Conventions
 
@@ -165,9 +165,9 @@ Paths in the rest of this file (`src/`, `test/`, `docs/`, ...) are relative to
 
 ## Generated files: do not edit by hand
 
-- `packages/nhl-api-ts/api-report.md`: `pnpm api:report` (api-extractor, config in
+- `packages/sdk/api-report.md`: `pnpm api:report` (api-extractor, config in
   `api-extractor.json`)
-- `packages/nhl-api-ts/llms-full.txt`: `pnpm docs:llms` (script in `scripts/build-llms-full.mts`)
+- `packages/sdk/llms-full.txt`: `pnpm docs:llms` (script in `scripts/build-llms-full.mts`)
 - `dist/`: `pnpm build`, gitignored
 
 ## Things to avoid

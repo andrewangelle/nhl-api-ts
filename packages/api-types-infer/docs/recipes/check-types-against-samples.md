@@ -1,7 +1,7 @@
 # Check the types against the samples
 
 `api-types:conform` compares the cached responses with what
-`packages/nhl-api-ts/src/types/` actually declares, and fixes the mechanical
+`packages/sdk/src/types/` actually declares, and fixes the mechanical
 mismatches for you. It is the step to run after every re-probe.
 
 ```bash

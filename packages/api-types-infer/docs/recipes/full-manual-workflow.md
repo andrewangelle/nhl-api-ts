@@ -9,7 +9,7 @@ The repeatable loop is: run check to see whether anything drifted, refresh the c
 | Main cache | `packages/api-types-infer/.api-types/raw/` (gitignored) | `fetch` | `infer`, `conform`, `fixtures` |
 | Check cache | `.api-types/check/raw/` (wiped on every full run, kept by `--replay`, only the matching endpoints replaced by `--only`) | `check` | `check` only |
 | Baseline snapshot | `packages/api-types-infer/shapes/` (committed) | `infer` | `check` (the `+` `-` `~` lines) |
-| SDK types | `packages/nhl-api-ts/src/types/` | you, or `conform --fix --write` | `conform`, `openapi`, `fixtures` typecheck |
+| SDK types | `packages/sdk/src/types/` | you, or `conform --fix --write` | `conform`, `openapi`, `fixtures` typecheck |
  
 ### Two things to know
  

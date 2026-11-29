@@ -6,15 +6,15 @@
     "node": ">=24.0.0"
   },
   "scripts": {
-    "api:report": "pnpm --filter nhl-api-ts run api:report",
+    "api:report": "pnpm --filter @nhl-api-ts/sdk run api:report",
     "api-types:check": "pnpm --filter api-types-infer run check",
     "api-types:conform": "pnpm --filter api-types-infer run conform",
     "api-types:fetch": "pnpm --filter api-types-infer run fetch",
     "api-types:fixtures": "pnpm --filter api-types-infer run fixtures",
     "api-types:infer": "pnpm --filter api-types-infer run infer",
-    "build": "pnpm --filter nhl-api-ts run build",
+    "build": "pnpm --filter @nhl-api-ts/sdk run build",
     "changeset": "changeset",
-    "docs:llms": "pnpm --filter nhl-api-ts run docs:llms",
+    "docs:llms": "pnpm --filter @nhl-api-ts/sdk run docs:llms",
     "format": "pnpm exec biome format . --write",
     "lint:fix": "pnpm exec biome check . --write",
     "lint:check": "pnpm exec biome check .",
@@ -24,10 +24,10 @@
     "release": "pnpm build && changeset publish",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
-    "typecheck:examples": "pnpm --filter nhl-api-ts run typecheck:examples",
-    "typecheck:scripts": "pnpm --filter nhl-api-ts run typecheck:scripts",
-    "typecheck:test": "pnpm --filter nhl-api-ts run typecheck:test",
-    "typecheck:types": "pnpm --filter nhl-api-ts run typecheck:types",
+    "typecheck:examples": "pnpm --filter @nhl-api-ts/sdk run typecheck:examples",
+    "typecheck:scripts": "pnpm --filter @nhl-api-ts/sdk run typecheck:scripts",
+    "typecheck:test": "pnpm --filter @nhl-api-ts/sdk run typecheck:test",
+    "typecheck:types": "pnpm --filter @nhl-api-ts/sdk run typecheck:types",
     "version-packages": "changeset version"
   },
   "devDependencies": {

@@ -6,7 +6,7 @@
  */
 import { existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
-import { createNHLClient } from 'nhl-api-ts';
+import { createNHLClient } from '@nhl-api-ts/sdk';
 import { RAW_DIR, slug } from '#src/paths.mjs';
 import { buildSamples, type Sample } from '#src/samples.mjs';
 
