@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it, mock } from 'node:test';
+import { calledUrls, mockFetch } from '@nhl-api-ts/test-utils/fetch-mock';
 import type { NHLClient } from '#src/index.mjs';
-import { calledUrls, mockFetch, newClient } from './fetch-mock.mts';
+import { createNHLClient } from '#src/index.mjs';
 
 afterEach(() => mock.restoreAll());
 
@@ -146,7 +147,7 @@ function call(client: NHLClient, method: EdgeMethod, params?: any) {
 
 async function urlFor(method: EdgeMethod, params?: object): Promise<string> {
   const fetchSpy = mockFetch();
-  await call(newClient(), method, params);
+  await call(createNHLClient(), method, params);
   const urls = calledUrls(fetchSpy);
   mock.restoreAll();
   assert.equal(urls.length, 1);
@@ -221,7 +222,7 @@ describe('Edge', () => {
   }
 
   it('covers every Edge method', () => {
-    const methods = Object.keys(newClient().edge);
+    const methods = Object.keys(createNHLClient().edge);
     const tested = [
       ...playerEndpoints,
       ...teamEndpoints,

@@ -21,6 +21,9 @@ The repository is a pnpm workspace:
   the response types from live responses, writes the SDK's test fixtures and
   generates the response schemas in the SDK's `openapi.yaml`. It depends on
   `@nhl-api-ts/sdk` via `workspace:*` and imports it by package name.
+- `packages/test-utils`: `@nhl-api-ts/test-utils`, private (never published)
+  test helpers. Exports `@nhl-api-ts/test-utils/fetch-mock`, which mocks
+  `globalThis.fetch`. It has no dependency on the SDK.
 
 ## Commands
 
@@ -64,12 +67,14 @@ CI also runs `pnpm build`, `pnpm api:report` and `pnpm docs:llms` and fails if
 
 ```
 package.json           private workspace root: lint, changesets, forwarding scripts
-tsconfig.base.json     compiler options shared by both packages
+tsconfig.base.json     compiler options shared by every package
 packages/api-types-infer/
   src/                 fetch, infer, conform, check, fixtures, openapi (#src/*.mjs imports)
   shapes/              committed shape snapshots, the drift baseline
   test/                conform/codemod tests, openapi.yaml staleness test
   .api-types/          cached raw responses, reports, drafts (gitignored)
+packages/test-utils/
+  src/fetch-mock.mts   mockFetch, calledUrls, queryOf, pathOf (globalThis.fetch mock)
 packages/sdk/
   src/
     index.mts          public barrel. Everything exported here is public API
@@ -84,7 +89,7 @@ packages/sdk/
     cli.mts            bin entry (#!/usr/bin/env node)
     cli/commands.mts   MODULES: the CLI spec for every SDK method
     cli/run.mts        argument parsing, help, exit codes
-  test/                one *.test.mts per module. fetch-mock.mts mocks globalThis.fetch
+  test/                one *.test.mts per module
     fixtures/          typed fixtures written by `pnpm api-types:fixtures`
     types/             response-type augmentation test (`pnpm typecheck:types`)
   examples/            runnable scripts, typechecked in CI
@@ -103,7 +108,7 @@ Paths in the rest of this file (`src/`, `test/`, `docs/`, ...) are relative to
 - Source files are `.mts`. Internal imports use the `#src/*.mjs` subpath
   import, for example `import { Endpoint } from '#src/http-client.mjs'`. Never
   use relative imports inside `src/`. Tests import from `#src/...` or from
-  `./fetch-mock.mts`.
+  `@nhl-api-ts/test-utils/fetch-mock`.
 - `tsconfig.base.json` sets `erasableSyntaxOnly` and `verbatimModuleSyntax`. Do not
   use enums, namespaces or parameter properties. Use `import type` for
   type-only imports. Model enums as `const X = {...} as const` plus a
@@ -158,7 +163,7 @@ Paths in the rest of this file (`src/`, `test/`, `docs/`, ...) are relative to
 ## Testing rules
 
 - Tests never hit the network. Use `mockFetch(responder)` from
-  `test/fetch-mock.mts` and `afterEach(() => mock.restoreAll())`.
+  `@nhl-api-ts/test-utils/fetch-mock` and `afterEach(() => mock.restoreAll())`.
 - Assert on the full URL string. The URL is the contract with the NHL API.
 - CLI tests call `runCli(argv, io)` with captured stdout/stderr and check the
   exit code: `0` ok, `1` API/network error, `2` usage error.

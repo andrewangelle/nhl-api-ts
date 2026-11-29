@@ -8,6 +8,7 @@ This repository is a pnpm workspace:
 | --- | --- |
 | [`@nhl-api-ts/sdk`](packages/sdk) | The SDK and CLI, published to npm. Start with its [README](packages/sdk/README.md). |
 | [`api-types-infer`](packages/api-types-infer) | Private tooling that derives the SDK's response types from live API responses. Not published. |
+| [`@nhl-api-ts/test-utils`](packages/test-utils) | Private test helpers (the `fetch` mock) shared by the package tests. Not published. |
 
 ```bash
 npm install @nhl-api-ts/sdk

@@ -61,6 +61,7 @@
   },
   "devDependencies": {
     "@microsoft/api-extractor": "^7.59.4",
+    "@nhl-api-ts/test-utils": "workspace:*",
     "@types/node": "^26.2.0",
     "typescript": "^7.0.2"
   }

@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it, mock } from 'node:test';
-import { ProspectCategory } from '#src/index.mjs';
-import { calledUrls, mockFetch, newClient } from './fetch-mock.mts';
+import { calledUrls, mockFetch } from '@nhl-api-ts/test-utils/fetch-mock';
+import {
+  createNHLClient,
+  type NHLClient,
+  ProspectCategory,
+} from '#src/index.mjs';
 
 afterEach(() => mock.restoreAll());
 
 describe('Draft', () => {
-  const cases: [
-    string,
-    (client: ReturnType<typeof newClient>) => Promise<unknown>,
-    string,
-  ][] = [
+  const cases: [string, (client: NHLClient) => Promise<unknown>, string][] = [
     [
       'rankings defaults to now',
       (client) => client.draft.rankings(),
@@ -59,7 +59,7 @@ describe('Draft', () => {
   for (const [name, call, resource] of cases) {
     it(name, async () => {
       const fetchSpy = mockFetch();
-      await call(newClient());
+      await call(createNHLClient());
       assert.deepEqual(calledUrls(fetchSpy), [
         `https://api-web.nhle.com/v1/${resource}`,
       ]);
@@ -70,7 +70,7 @@ describe('Draft', () => {
     const fetchSpy = mockFetch();
     for (const category of [0, 5, 1.5]) {
       await assert.rejects(
-        newClient().draft.rankings({
+        createNHLClient().draft.rankings({
           season: 2023,
           category: category as ProspectCategory,
         }),
@@ -84,7 +84,7 @@ describe('Draft', () => {
     const fetchSpy = mockFetch();
     for (const round of [0, 8, 'first']) {
       await assert.rejects(
-        newClient().draft.picks({
+        createNHLClient().draft.picks({
           season: 2023,
           round: round as unknown as 1,
         }),

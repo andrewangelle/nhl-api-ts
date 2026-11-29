@@ -16,11 +16,13 @@ pnpm install          # also installs the husky pre-commit hook
 pnpm test
 ```
 
-This is a pnpm workspace with two packages:
+This is a pnpm workspace with three packages:
 
 - `packages/sdk`: the SDK and CLI, published to npm as `@nhl-api-ts/sdk`.
 - `packages/api-types-infer`: private tooling that derives the SDK's response
   types from live API responses. Never published.
+- `packages/test-utils`: private test helpers (the `fetch` mock) shared by the
+  package tests. Never published.
 
 Run the scripts below from the repository root. They forward to the right
 package with `pnpm --filter`.
@@ -57,7 +59,7 @@ staged files.
 
 1. Branch from `main`.
 2. Make the change, with tests. Tests mock `fetch` and never call the real
-   API. See `packages/sdk/test/fetch-mock.mts` and any existing
+   API. See `packages/test-utils/src/fetch-mock.mts` and any existing
    `test/*.test.mts`.
 3. If the public API changed, run `pnpm api:report` and commit the updated
    `packages/sdk/api-report.md`. Reviewers read its diff to see API changes.

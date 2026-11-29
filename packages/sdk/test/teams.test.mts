@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it, mock } from 'node:test';
+import { calledUrls, mockFetch } from '@nhl-api-ts/test-utils/fetch-mock';
 import { toTeam, withFranchiseIds } from '#src/api/teams.mjs';
-import { ResourceNotFoundException } from '#src/index.mjs';
-import { calledUrls, mockFetch, newClient } from './fetch-mock.mts';
+import { createNHLClient, ResourceNotFoundException } from '#src/index.mjs';
 
 afterEach(() => mock.restoreAll());
 
@@ -90,7 +90,10 @@ function standing(
 describe('Teams', () => {
   it('teamRoster', async () => {
     const fetchSpy = mockFetch();
-    await newClient().teams.teamRoster({ teamAbbr: 'BUF', season: '20202021' });
+    await createNHLClient().teams.teamRoster({
+      teamAbbr: 'BUF',
+      season: '20202021',
+    });
     assert.deepEqual(calledUrls(fetchSpy), [
       'https://api-web.nhle.com/v1/roster/BUF/20202021',
     ]);
@@ -98,7 +101,7 @@ describe('Teams', () => {
 
   it('teamRoster defaults to current', async () => {
     const fetchSpy = mockFetch();
-    await newClient().teams.teamRoster({ teamAbbr: 'BUF' });
+    await createNHLClient().teams.teamRoster({ teamAbbr: 'BUF' });
     assert.deepEqual(calledUrls(fetchSpy), [
       'https://api-web.nhle.com/v1/roster/BUF/current',
     ]);
@@ -106,7 +109,9 @@ describe('Teams', () => {
 
   it('rosterSeasons', async () => {
     const fetchSpy = mockFetch(() => ({ body: [20222023, 20232024] }));
-    const seasons = await newClient().teams.rosterSeasons({ teamAbbr: 'TOR' });
+    const seasons = await createNHLClient().teams.rosterSeasons({
+      teamAbbr: 'TOR',
+    });
     assert.deepEqual(seasons, [20222023, 20232024]);
     assert.deepEqual(calledUrls(fetchSpy), [
       'https://api-web.nhle.com/v1/roster-season/TOR',
@@ -115,7 +120,7 @@ describe('Teams', () => {
 
   it('teamScoreboard', async () => {
     const fetchSpy = mockFetch();
-    await newClient().teams.teamScoreboard({ teamAbbr: 'TOR' });
+    await createNHLClient().teams.teamScoreboard({ teamAbbr: 'TOR' });
     assert.deepEqual(calledUrls(fetchSpy), [
       'https://api-web.nhle.com/v1/scoreboard/TOR/now',
     ]);
@@ -123,7 +128,7 @@ describe('Teams', () => {
 
   it('franchises', async () => {
     const fetchSpy = mockFetch(() => ({ body: { data: [{ id: 1 }] } }));
-    assert.deepEqual(await newClient().teams.franchises(), [{ id: 1 }]);
+    assert.deepEqual(await createNHLClient().teams.franchises(), [{ id: 1 }]);
     assert.deepEqual(calledUrls(fetchSpy), [
       'https://api.nhle.com/stats/rest/en/franchise',
     ]);
@@ -189,7 +194,7 @@ describe('Teams', () => {
       };
     });
 
-    const teams = await newClient().teams.teams();
+    const teams = await createNHLClient().teams.teams();
 
     const urls = calledUrls(fetchSpy);
     assert.equal(urls.length, 2);
@@ -218,7 +223,7 @@ describe('Teams', () => {
 
   it('teams accepts a date', async () => {
     const fetchSpy = mockFetch();
-    await newClient().teams.teams({ date: '2024-01-01' });
+    await createNHLClient().teams.teams({ date: '2024-01-01' });
     assert.match(calledUrls(fetchSpy)[0], /standings\/2024-01-01$/);
   });
 });
@@ -227,7 +232,7 @@ describe('Teams: stats API', () => {
   it('statsTeams unwraps data', async () => {
     const row = { id: 10, triCode: 'TOR' };
     const fetchSpy = mockFetch(() => ({ body: { data: [row], total: 1 } }));
-    assert.deepEqual(await newClient().teams.statsTeams(), [row]);
+    assert.deepEqual(await createNHLClient().teams.statsTeams(), [row]);
     assert.deepEqual(calledUrls(fetchSpy), [
       'https://api.nhle.com/stats/rest/en/team',
     ]);
@@ -236,7 +241,10 @@ describe('Teams: stats API', () => {
   it('teamById returns the single row', async () => {
     const row = { id: 10, triCode: 'TOR' };
     const fetchSpy = mockFetch(() => ({ body: { data: [row], total: 1 } }));
-    assert.deepEqual(await newClient().teams.teamById({ teamId: 10 }), row);
+    assert.deepEqual(
+      await createNHLClient().teams.teamById({ teamId: 10 }),
+      row,
+    );
     assert.deepEqual(calledUrls(fetchSpy), [
       'https://api.nhle.com/stats/rest/en/team/id/10',
     ]);
@@ -245,7 +253,7 @@ describe('Teams: stats API', () => {
   it('teamById throws ResourceNotFoundException for an unknown id', async () => {
     mockFetch(() => ({ status: 404, body: { message: 'Not found' } }));
     await assert.rejects(
-      newClient().teams.teamById({ teamId: 999 }),
+      createNHLClient().teams.teamById({ teamId: 999 }),
       ResourceNotFoundException,
     );
   });
