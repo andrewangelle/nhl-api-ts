@@ -61,8 +61,10 @@ async function run(argv: string[], responder: Responder = nhlApi()) {
     stderr: (text) => err.push(text),
     createScraper: (scraperOptions) => {
       options.push(scraperOptions);
+      // one worker keeps the request order, and so the URL assertions, deterministic
       return createScraperWithDeps(
         {
+          concurrency: 1,
           ...scraperOptions,
           logger: {
             isTTY: false,

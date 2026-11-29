@@ -100,6 +100,21 @@ describe('pbp.scrapeSeasons', () => {
     assert.deepEqual(calledUrls(fetchSpy), [RULES, pbpUrl(2015020007)]);
   });
 
+  it('fetches every game with a pool of workers', async () => {
+    const fetchSpy = mockFetch(nhlApi({ seasons: [finishedSeason()] }));
+    const { scraper } = testScraper(storage.dir, { concurrency: 2 });
+
+    const result = await scraper.pbp.scrapeSeasons({ firstSeason: '20152016' });
+
+    // the workers' requests interleave, so only the set of URLs is fixed
+    assert.deepEqual(calledUrls(fetchSpy).slice(3).sort(), [
+      pbpUrl(2015020001),
+      pbpUrl(2015020002),
+      pbpUrl(2015030111),
+    ]);
+    assert.equal(result.seasons[0]?.fetched, 3);
+  });
+
   it('honors gameTypes', async () => {
     const fetchSpy = mockFetch(nhlApi({ seasons: [finishedSeason()] }));
     const { scraper } = testScraper(storage.dir, { gameTypes: [1] });
