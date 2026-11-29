@@ -1,6 +1,6 @@
 {
   "name": "@nhl-api-ts/scraper",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Resumable bulk scraper for NHL play-by-play and shift chart data.",
   "keywords": [
     "nhl",

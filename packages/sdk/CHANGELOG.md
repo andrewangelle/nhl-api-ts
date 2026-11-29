@@ -1,5 +1,11 @@
 # @nhl-api-ts/sdk
 
+## 0.4.1
+
+### Patch Changes
+
+- [#21](https://github.com/andrewangelle/nhl-api-ts/pull/21) [`91c3588`](https://github.com/andrewangelle/nhl-api-ts/commit/91c358850ef77e1eab801b198774c20d70c21225) Thanks [@andrewangelle](https://github.com/andrewangelle)! - Expose source-only test helpers (`./test-utils/fetch-mock`, `./test-utils/fixtures/*`) to workspace packages. They don't resolve from an install.
+
 ## 0.4.0
 
 ### Minor Changes
