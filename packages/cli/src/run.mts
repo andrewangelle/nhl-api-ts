@@ -1,16 +1,19 @@
 import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { colors } from '#src/cli/colors.mjs';
+import {
+  type ClientOptions,
+  createNHLClient,
+  NHLApiException,
+  type NHLClient,
+} from '@nhl-api-ts/sdk';
+import { colors } from '#src/colors.mjs';
 import {
   type ArgSpec,
   type CommandSpec,
   MODULES,
   type ModuleSpec,
   UsageError,
-} from '#src/cli/commands.mjs';
-import type { ClientOptions } from '#src/config.mjs';
-import { NHLApiException } from '#src/errors.mjs';
-import { createNHLClient, type NHLClient } from '#src/nhl-client.mjs';
+} from '#src/commands.mjs';
 
 const BIN = 'nhl-api-ts';
 
@@ -41,15 +44,21 @@ const GLOBAL_HELP = `Global options:
       --timeout <seconds>  Request timeout (default: 10)
       --no-follow-redirects  Do not follow HTTP redirects`;
 
-function version(): string {
+function packageVersion(url: URL | string): string {
   try {
-    const pkg = JSON.parse(
-      readFileSync(new URL('../../package.json', import.meta.url), 'utf8'),
-    );
-    return pkg.version;
+    return JSON.parse(readFileSync(url, 'utf8')).version;
   } catch {
     return 'unknown';
   }
+}
+
+/** `@nhl-api-ts/cli <version> (sdk <version>)`. Resolves from `src/` and `dist/`. */
+function version(): string {
+  const cli = packageVersion(new URL('../package.json', import.meta.url));
+  const sdk = packageVersion(
+    new URL(import.meta.resolve('@nhl-api-ts/sdk/package.json')),
+  );
+  return `@nhl-api-ts/cli ${cli} (sdk ${sdk})`;
 }
 
 // ---- Help -------------------------------------------------------------------

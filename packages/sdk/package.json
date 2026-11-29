@@ -1,7 +1,7 @@
 {
   "name": "@nhl-api-ts/sdk",
   "version": "0.3.3",
-  "description": "TypeScript SDK and CLI for the NHL API and NHL EDGE stats.",
+  "description": "TypeScript SDK for the NHL API and NHL EDGE stats.",
   "keywords": [
     "nhl",
     "api",
@@ -9,8 +9,7 @@
     "sports",
     "edge",
     "stats",
-    "sdk",
-    "cli"
+    "sdk"
   ],
   "author": "andrewangelle@gmail.com",
   "license": "MIT",
@@ -37,9 +36,6 @@
       "types": "./dist/*.d.mts",
       "default": "./dist/*.mjs"
     }
-  },
-  "bin": {
-    "nhl-api-ts": "dist/cli.mjs"
   },
   "engines": {
     "node": ">=24.0.0"

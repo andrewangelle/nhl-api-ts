@@ -12,7 +12,7 @@
     "api-types:fetch": "pnpm --filter api-types-infer run fetch",
     "api-types:fixtures": "pnpm --filter api-types-infer run fixtures",
     "api-types:infer": "pnpm --filter api-types-infer run infer",
-    "build": "pnpm --filter @nhl-api-ts/sdk run build",
+    "build": "pnpm -r build",
     "changeset": "changeset",
     "docs:llms": "pnpm --filter @nhl-api-ts/sdk run docs:llms",
     "format": "pnpm exec biome format . --write",
@@ -26,7 +26,7 @@
     "typecheck": "pnpm -r typecheck",
     "typecheck:examples": "pnpm --filter @nhl-api-ts/sdk run typecheck:examples",
     "typecheck:scripts": "pnpm --filter @nhl-api-ts/sdk run typecheck:scripts",
-    "typecheck:test": "pnpm --filter @nhl-api-ts/sdk run typecheck:test",
+    "typecheck:test": "pnpm -r --if-present typecheck:test",
     "typecheck:types": "pnpm --filter @nhl-api-ts/sdk run typecheck:types",
     "version-packages": "changeset version"
   },

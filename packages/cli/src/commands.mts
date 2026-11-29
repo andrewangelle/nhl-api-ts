@@ -1,7 +1,10 @@
-import { buildQuery, isValidQuery } from '#src/api/query/builder.mjs';
-import { filter } from '#src/api/query/filters.mjs';
-import { SKATER_REPORT_TYPES } from '#src/api/query/sorting/sorting-options.mjs';
-import type { NHLClient } from '#src/nhl-client.mjs';
+import {
+  buildQuery,
+  filter,
+  isValidQuery,
+  type NHLClient,
+  SKATER_REPORT_TYPES,
+} from '@nhl-api-ts/sdk';
 
 export type ArgType =
   | 'string'

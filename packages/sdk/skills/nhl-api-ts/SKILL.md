@@ -1,6 +1,6 @@
 ---
 name: nhl-api-ts
-description: Fetch NHL data (teams, rosters, schedules, scores, boxscores, play-by-play, standings, player and team stats, NHL EDGE tracking) with the @nhl-api-ts/sdk TypeScript SDK or its CLI. Use when writing code or shell commands that need NHL hockey data, or when working with code that imports @nhl-api-ts/sdk.
+description: Fetch NHL data (teams, rosters, schedules, scores, boxscores, play-by-play, standings, player and team stats, NHL EDGE tracking) with the @nhl-api-ts/sdk TypeScript SDK or its CLI (@nhl-api-ts/cli). Use when writing code or shell commands that need NHL hockey data, or when working with code that imports @nhl-api-ts/sdk.
 ---
 
 # Using @nhl-api-ts/sdk
@@ -13,11 +13,12 @@ import { createNHLClient } from '@nhl-api-ts/sdk';
 const client = createNHLClient(); // options: { debug, timeout (s), followRedirects }
 ```
 
-For a one-off lookup, the CLI is often faster than writing code:
+For a one-off lookup, the CLI (`@nhl-api-ts/cli`, command `nhl-api-ts`) is
+often faster than writing code:
 
 ```bash
-npx nhl-api-ts <module> <command> [required args] [--options] --compact | jq ...
-npx nhl-api-ts <module> <command> --help
+npx @nhl-api-ts/cli <module> <command> [required args] [--options] --compact | jq ...
+npx @nhl-api-ts/cli <module> <command> --help
 ```
 
 ## Pick the right method

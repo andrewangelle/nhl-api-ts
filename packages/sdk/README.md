@@ -1,8 +1,9 @@
 # @nhl-api-ts/sdk
 
-TypeScript SDK **and** command line tool for the NHL API and NHL EDGE stats.
+TypeScript SDK for the NHL API and NHL EDGE stats.
 
-Every SDK method is also available as a CLI command.
+Every SDK method is also available as a command in
+[`@nhl-api-ts/cli`](https://github.com/andrewangelle/nhl-api-ts/tree/main/packages/cli).
 
 - Zero runtime dependencies (uses the built-in `fetch`)
 - Node.js >= 24, ESM only
@@ -15,7 +16,7 @@ Every SDK method is also available as a CLI command.
 - [Recipes](docs/recipes/): [filtered stats](docs/recipes/filter-skater-stats.md),
   [pagination](docs/recipes/paginate-stats.md), [live scores](docs/recipes/live-scores.md),
   [season-wide data](docs/recipes/season-wide-data.md), [retries](docs/recipes/retries.md),
-  [CLI + jq](docs/recipes/cli-and-jq.md), [testing](docs/recipes/testing.md),
+  [CLI + jq](https://github.com/andrewangelle/nhl-api-ts/blob/main/packages/cli/docs/cli-and-jq.md), [testing](docs/recipes/testing.md),
   [extending response types](docs/recipes/extending-response-types.md)
 - [Examples](examples/): runnable scripts
 - [API report](api-report.md): the full public TypeScript API
@@ -27,11 +28,11 @@ Every SDK method is also available as a CLI command.
 ## Installation
 
 ```bash
-pnpm add @nhl-api-ts/sdk      # SDK
-pnpm add -g @nhl-api-ts/sdk   # CLI (`nhl-api-ts` on your PATH)
-# or run the CLI without installing:
-npx @nhl-api-ts/sdk --help
+pnpm add @nhl-api-ts/sdk
 ```
+
+The CLI is a separate package: `pnpm add -g @nhl-api-ts/cli` or
+`npx @nhl-api-ts/cli --help`. See [CLI](#cli).
 
 ## SDK quick start
 
@@ -296,64 +297,16 @@ try {
 
 ## CLI
 
-```
-nhl-api-ts <module> <command> [args] [options]
-```
-
-Modules and commands are the kebab-case names of the SDK modules and methods,
-and options are the kebab-case parameter names. Required parameters can be
-passed positionally, in order, or as flags. Results are printed to stdout as
-JSON.
+The command line tool is a separate package,
+[`@nhl-api-ts/cli`](https://github.com/andrewangelle/nhl-api-ts/tree/main/packages/cli). Every SDK method is a command
+(`nhl-api-ts <module> <command> [args] [options]`) that prints JSON:
 
 ```bash
-nhl-api-ts --help                      # list modules
-nhl-api-ts edge --help                 # list a module's commands
-nhl-api-ts stats team-summary --help   # a command's arguments and options
-
-nhl-api-ts teams teams
-nhl-api-ts schedule daily-schedule --date 2024-10-09
-nhl-api-ts game-center boxscore 2023020280
-nhl-api-ts game-center shift-chart-data 2023020280 --excludes eventDetails,playerStats
-nhl-api-ts standings league-standings --season 20222023
-nhl-api-ts edge skater-detail 8478402 --season 20232024 --game-type 3
-nhl-api-ts stats team-summary 20202021 20232024 --game-type-id 3 --limit 5
-nhl-api-ts stats goalie-stats-summary 20232024 --stats-type advanced
-nhl-api-ts helpers game-ids-by-season 20232024 --game-types 2,3
+npx @nhl-api-ts/cli teams teams --compact | jq -r '.[].abbr'
 ```
 
-The query builder is available through filter flags on
-`stats skater-stats-with-query-context`:
-
-```bash
-nhl-api-ts stats skater-stats-with-query-context summary \
-  --season-start 20232024 --position F --nationality SWE --rookie --limit 10
-```
-
-Filter flags: `--season-start`, `--season-end`, `--franchise-id`,
-`--game-type`, `--position` (F/C/L/R/D), `--nationality`, `--decision`
-(W/L/O), `--draft-year`, `--draft-round`, `--rookie` / `--no-rookie`,
-`--home-road` (H/R), `--opponent-franchise-id`, `--shoot-catch` (L/R),
-`--active`, `--hall-of-fame`.
-
-Global options:
-
-| Option                  | Description                       |
-| ----------------------- | --------------------------------- |
-| `--compact`             | Print JSON on a single line       |
-| `--debug`               | Log request URLs to stderr        |
-| `--timeout <seconds>`   | Request timeout (default 10)      |
-| `--no-follow-redirects` | Do not follow HTTP redirects      |
-| `-v`, `--version`       | Print the version                 |
-
-Exit codes: `0` success, `1` API or network error, `2` invalid usage.
-Progress and warning messages from `helpers` go to stderr, so stdout is always
-clean JSON.
-
-Pipe output to `jq` to slice it:
-
-```bash
-nhl-api-ts teams teams --compact | jq -r '.[].abbr'
-```
+See its [README](https://github.com/andrewangelle/nhl-api-ts/tree/main/packages/cli#readme) for the command mapping, options and exit
+codes.
 
 ## Development
 
@@ -372,12 +325,6 @@ See [CONTRIBUTING.md](https://github.com/andrewangelle/nhl-api-ts/blob/main/CONT
 for the full set of checks, and
 [AGENTS.md](https://github.com/andrewangelle/nhl-api-ts/blob/main/AGENTS.md) for
 repository conventions.
-
-Try the CLI from source:
-
-```bash
-node --conditions=source packages/sdk/src/cli.mts --help
-```
 
 ## Credits
 

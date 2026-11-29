@@ -185,8 +185,5 @@ Always check `isValidQuery(context)` before you call
 
 ## CLI exit codes
 
-| Exit | Meaning                                                        | stderr starts with |
-| ---- | -------------------------------------------------------------- | ------------------ |
-| `0`  | Success. JSON on stdout                                        |                    |
-| `1`  | API error (`error: <message> (HTTP <status>)`), timeout or network failure | `error:`           |
-| `2`  | Usage error: unknown module or command, missing or invalid argument, invalid date, invalid filters | `error:` then help text |
+The CLI's exit codes are listed in the
+[`@nhl-api-ts/cli` README](https://github.com/andrewangelle/nhl-api-ts/tree/main/packages/cli#exit-codes).

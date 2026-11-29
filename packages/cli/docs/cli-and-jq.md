@@ -4,7 +4,7 @@ Every SDK method is a CLI command. Output is JSON on stdout. Errors and
 progress go to stderr, so you can pipe stdout safely.
 
 ```bash
-npx nhl-api-ts --help
+npx @nhl-api-ts/cli --help
 nhl-api-ts <module> <command> [required args...] [--options]
 ```
 
