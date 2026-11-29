@@ -47,13 +47,17 @@ export async function tempDir() {
   };
 }
 
-/** A scraper with a capture logger, a no-op recording sleep and a fake clock. */
+/**
+ * A scraper with a capture logger, a no-op recording sleep and a fake clock.
+ * It runs one worker unless `options.concurrency` says otherwise, so the
+ * requests go out in game-id order and URL assertions are deterministic.
+ */
 export function testScraper(outDir: string, options: ScraperOptions = {}) {
   const capture = captureLogger();
   const clock = fakeClock();
   const sleeps: number[] = [];
   const scraper = createScraperWithDeps(
-    { outDir, logger: capture.logger, ...options },
+    { outDir, logger: capture.logger, concurrency: 1, ...options },
     {
       sleep: async (ms) => {
         sleeps.push(ms);
