@@ -1,5 +1,13 @@
 # @nhl-api-ts/sdk
 
+## 0.4.0
+
+### Minor Changes
+
+- [#19](https://github.com/andrewangelle/nhl-api-ts/pull/19) [`df4ae95`](https://github.com/andrewangelle/nhl-api-ts/commit/df4ae9556fe3e4afe7f04e7c5ce248b121929028) Thanks [@andrewangelle](https://github.com/andrewangelle)! - Rename the package from `nhl-api-ts` to `@nhl-api-ts/sdk`. Install `@nhl-api-ts/sdk` and import from `'@nhl-api-ts/sdk'` (including `declare module '@nhl-api-ts/sdk'` augmentations). The unscoped `nhl-api-ts` package will be deprecated.
+
+- [#19](https://github.com/andrewangelle/nhl-api-ts/pull/19) [`858ab92`](https://github.com/andrewangelle/nhl-api-ts/commit/858ab92e6860652225bbedfac7c0f7855c19e7f8) Thanks [@andrewangelle](https://github.com/andrewangelle)! - Remove the `nhl-api-ts` bin from the SDK. The CLI is now published separately as `@nhl-api-ts/cli`.
+
 ## 0.3.3
 
 ### Patch Changes
