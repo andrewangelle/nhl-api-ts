@@ -1,5 +1,11 @@
 # @nhl-api-ts/cli
 
+## 0.3.0
+
+### Minor Changes
+
+- [#23](https://github.com/andrewangelle/nhl-api-ts/pull/23) [`8f1bae2`](https://github.com/andrewangelle/nhl-api-ts/commit/8f1bae2af84b35e429483b637dea7f70b1b5a85e) Thanks [@andrewangelle](https://github.com/andrewangelle)! - `scrape` flags now match the `@nhl-api-ts/scraper` option names. Breaking: `--storage` is now `--out-dir`, `--request-delay` is now `--request-delay-ms`, and the `shifts` source is now `shift-chart-data`. New: `--game-types` (comma separated, default `2,3`) sets which game types `--seasons` includes.
+
 ## 0.2.0
 
 ### Minor Changes
