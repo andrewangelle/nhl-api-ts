@@ -349,7 +349,7 @@ export async function runCli(argv: string[], io: CliIO): Promise<number> {
   const scrapeIndex = findScrapeIndex(argv);
   if (scrapeIndex !== -1) {
     // drop only the `scrape` token, by index, so global flags before it
-    // (`--debug`, `--storage d`) still reach runScrape
+    // (`--debug`, `--out-dir d`) still reach runScrape
     const scrapeArgv = argv.filter((_, index) => index !== scrapeIndex);
     return runScrape(scrapeArgv, io);
   }

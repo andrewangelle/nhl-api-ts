@@ -29,8 +29,8 @@ for (const season of pbp.seasons) {
 Or from the command line:
 
 ```bash
-nhl-api-ts scrape pbp    --seasons 20152016 20172018 --storage ./data
-nhl-api-ts scrape shifts --seasons 20152016 20172018 --storage ./data
+nhl-api-ts scrape pbp    --seasons 20152016 20172018 --out-dir ./data
+nhl-api-ts scrape shift-chart-data --seasons 20152016 20172018 --out-dir ./data
 ```
 
 By default `scrapeSeasons` keeps regular-season and playoff games
@@ -72,7 +72,7 @@ console.log(`${retried.failures.length} still failing`);
 ```
 
 ```bash
-nhl-api-ts scrape shifts --retry-failures --storage ./data
+nhl-api-ts scrape shift-chart-data --retry-failures --out-dir ./data
 ```
 
 Games that now succeed are removed from the file, and the file is deleted
