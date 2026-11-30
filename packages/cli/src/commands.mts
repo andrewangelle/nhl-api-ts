@@ -45,11 +45,11 @@ export class UsageError extends Error {}
 
 // ---- Reusable argument specs ------------------------------------------------
 
-function req(spec: ArgSpec): ArgSpec {
+function required(spec: ArgSpec): ArgSpec {
   return { ...spec, required: true };
 }
 
-const teamAbbr: ArgSpec = req({
+const teamAbbr: ArgSpec = required({
   name: 'teamAbbr',
   type: 'string',
   description: 'Team abbreviation, e.g. BUF, TOR',
@@ -61,13 +61,13 @@ const season: ArgSpec = {
   description: 'Season in YYYYYYYY format, e.g. 20232024',
 };
 
-const gameId: ArgSpec = req({
+const gameId: ArgSpec = required({
   name: 'gameId',
   type: 'string',
   description: 'Game id, e.g. 2023020280',
 });
 
-const playerId: ArgSpec = req({
+const playerId: ArgSpec = required({
   name: 'playerId',
   type: 'string',
   description: 'NHL player id, e.g. 8478402',
@@ -195,7 +195,7 @@ function edgeCommand(
       ? [playerId]
       : idKind === 'team'
         ? [
-            req({
+            required({
               name: 'teamId',
               type: 'string',
               description: 'NHL team id, e.g. 10',
@@ -237,7 +237,7 @@ const edgeShotLocationCategory: ArgSpec = {
 };
 
 function edgeSortBy(choices: readonly string[]): ArgSpec {
-  return req({
+  return required({
     name: 'sortBy',
     type: 'string',
     description: 'Metric to rank by',
@@ -245,7 +245,7 @@ function edgeSortBy(choices: readonly string[]): ArgSpec {
   });
 }
 
-const edgeZoneSortBy: ArgSpec = req({
+const edgeZoneSortBy: ArgSpec = required({
   name: 'sortBy',
   type: 'string',
   description: 'Zone to rank by',
@@ -467,7 +467,7 @@ export const MODULES: ModuleSpec[] = [
         name: 'team-by-id',
         description: 'One stats API team by its team id',
         args: [
-          req({
+          required({
             name: 'teamId',
             type: 'string',
             description: 'NHL team id, e.g. 10',
@@ -546,15 +546,15 @@ export const MODULES: ModuleSpec[] = [
       {
         name: 'playoff-carousel',
         description: 'All playoff series up to the current round',
-        args: [req(season)],
+        args: [required(season)],
         run: (client, values) => client.schedule.playoffCarousel(values),
       },
       {
         name: 'playoff-series-schedule',
         description: 'Schedule and results for one playoff series',
         args: [
-          req(season),
-          req({
+          required(season),
+          required({
             name: 'series',
             type: 'string',
             description: 'Series letter: a-h first round ... o final',
@@ -566,8 +566,12 @@ export const MODULES: ModuleSpec[] = [
         name: 'playoff-series-meta',
         description: 'Round title and seeded teams of one playoff series',
         args: [
-          req({ name: 'year', type: 'string', description: 'Year, e.g. 2024' }),
-          req({
+          required({
+            name: 'year',
+            type: 'string',
+            description: 'Year, e.g. 2024',
+          }),
+          required({
             name: 'series',
             type: 'string',
             description: 'Series letter: a-h first round ... o final',
@@ -579,7 +583,11 @@ export const MODULES: ModuleSpec[] = [
         name: 'playoff-bracket',
         description: 'Full playoff bracket for a year',
         args: [
-          req({ name: 'year', type: 'string', description: 'Year, e.g. 2024' }),
+          required({
+            name: 'year',
+            type: 'string',
+            description: 'Year, e.g. 2024',
+          }),
         ],
         run: (client, values) => client.schedule.playoffBracket(values),
       },
@@ -656,7 +664,7 @@ export const MODULES: ModuleSpec[] = [
         description: 'Replay card for one play-by-play event',
         args: [
           gameId,
-          req({
+          required({
             name: 'eventNumber',
             type: 'string',
             description: "The play's eventId from play-by-play, e.g. 193",
@@ -756,12 +764,12 @@ export const MODULES: ModuleSpec[] = [
         name: 'team-summary',
         description: 'Team summary stats across seasons',
         args: [
-          req({
+          required({
             name: 'startSeason',
             type: 'string',
             description: 'First season, e.g. 20202021',
           }),
-          req({
+          required({
             name: 'endSeason',
             type: 'string',
             description: 'Last season, e.g. 20232024',
@@ -789,12 +797,12 @@ export const MODULES: ModuleSpec[] = [
         name: 'skater-stats-summary',
         description: 'Skater summary stats across seasons',
         args: [
-          req({
+          required({
             name: 'startSeason',
             type: 'string',
             description: 'First season, e.g. 20232024',
           }),
-          req({
+          required({
             name: 'endSeason',
             type: 'string',
             description: 'Last season, e.g. 20232024',
@@ -823,7 +831,7 @@ export const MODULES: ModuleSpec[] = [
         description:
           'Skater stats for any report type, filtered with query-builder filters',
         args: [
-          req({
+          required({
             name: 'reportType',
             type: 'string',
             description: `Report type: ${SKATER_REPORT_TYPES.join(', ')}`,
@@ -852,7 +860,7 @@ export const MODULES: ModuleSpec[] = [
         name: 'goalie-stats-summary',
         description: 'Goalie stats for a report type across seasons',
         args: [
-          req({
+          required({
             name: 'startSeason',
             type: 'string',
             description: 'First season, e.g. 20232024',
@@ -893,7 +901,7 @@ export const MODULES: ModuleSpec[] = [
         description:
           'Top 10 single-season skater records for a stat (stats API)',
         args: [
-          req({
+          required({
             name: 'attribute',
             type: 'string',
             description: 'Stat to rank by',
@@ -908,7 +916,7 @@ export const MODULES: ModuleSpec[] = [
         description:
           'Top 10 single-season goalie records for a stat (stats API)',
         args: [
-          req({
+          required({
             name: 'attribute',
             type: 'string',
             description: 'Stat to rank by',
@@ -1401,7 +1409,7 @@ export const MODULES: ModuleSpec[] = [
         name: 'partner-game-odds',
         description: "Betting odds for today's games from a country's partner",
         args: [
-          req({
+          required({
             name: 'countryCode',
             type: 'string',
             description: 'Two-letter country code, e.g. US, CA',
@@ -1442,7 +1450,7 @@ export const MODULES: ModuleSpec[] = [
         name: 'postal-lookup',
         description: 'Teams whose broadcast market covers a postal code',
         args: [
-          req({
+          required({
             name: 'postalCode',
             type: 'string',
             description: 'Postal or ZIP code, e.g. 90210',
@@ -1460,7 +1468,7 @@ export const MODULES: ModuleSpec[] = [
         name: 'game-ids-by-season',
         description: 'All game ids in a season (via every team schedule)',
         args: [
-          req(season),
+          required(season),
           {
             name: 'gameTypes',
             type: 'int-list',
@@ -1473,14 +1481,14 @@ export const MODULES: ModuleSpec[] = [
       {
         name: 'all-players',
         description: 'Every rostered player in a season',
-        args: [req(season), apiSleepRate('0.5')],
+        args: [required(season), apiSleepRate('0.5')],
         run: (client, values) => client.helpers.allPlayers(values),
       },
       {
         name: 'all-players-summary-statistics',
         description:
           'Summary stats for every skater in a season, merged with roster info',
-        args: [req(season), apiSleepRate('1')],
+        args: [required(season), apiSleepRate('1')],
         run: (client, values) =>
           client.helpers.allPlayersSummaryStatistics(values),
       },

@@ -169,6 +169,7 @@ function parseScrape(argv: string[]): ScrapeCommand {
     lists.games && '--games',
     values['retry-failures'] && '--retry-failures',
   ].filter(Boolean);
+
   if (modes.length !== 1) {
     throw new UsageError(
       modes.length === 0
@@ -178,21 +179,26 @@ function parseScrape(argv: string[]): ScrapeCommand {
   }
 
   const options: ScraperOptions = {};
+
   if (typeof values.storage === 'string') {
     options.outDir = values.storage;
   }
+
   if (typeof values.format === 'string') {
     options.format = values.format as ScraperFormat;
   }
+
   if (typeof values.concurrency === 'string') {
     options.concurrency = parseNumber('--concurrency', values.concurrency);
   }
+
   if (typeof values['request-delay'] === 'string') {
     options.requestDelayMs = parseNumber(
       '--request-delay',
       values['request-delay'],
     );
   }
+
   if (typeof values.timeout === 'string') {
     const timeout = Number(values.timeout);
     if (!(timeout > 0)) {
@@ -202,15 +208,18 @@ function parseScrape(argv: string[]): ScrapeCommand {
     }
     options.timeout = timeout;
   }
+
   if (values.debug) {
     options.debug = true;
   }
 
   if (lists.seasons) {
     const [firstSeason, lastSeason, ...rest] = lists.seasons;
+
     if (firstSeason === undefined || rest.length > 0) {
       throw new UsageError('--seasons takes 1 or 2 seasons: <first> [last]');
     }
+
     return {
       help: false,
       source,
@@ -218,11 +227,14 @@ function parseScrape(argv: string[]): ScrapeCommand {
       run: (scraper) => scraper.scrapeSeasons({ firstSeason, lastSeason }),
     };
   }
+
   if (lists.games) {
     const gameIds = lists.games;
+
     if (gameIds.length === 0) {
       throw new UsageError('--games takes at least one game id');
     }
+
     return {
       help: false,
       source,
@@ -230,6 +242,7 @@ function parseScrape(argv: string[]): ScrapeCommand {
       run: (scraper) => scraper.scrapeGames({ gameIds }),
     };
   }
+
   return {
     help: false,
     source,
@@ -248,6 +261,7 @@ export async function runScrape(argv: string[], io: CliIO): Promise<number> {
   }
 
   let command: ScrapeCommand;
+
   try {
     command = parseScrape(argv);
   } catch (err) {
@@ -267,11 +281,14 @@ export async function runScrape(argv: string[], io: CliIO): Promise<number> {
     if (err instanceof UsageError || err instanceof RangeError) {
       return usageError(err.message);
     }
+
     if (err instanceof NHLApiException) {
       io.stderr(colors.error(`error: ${err.message} (HTTP ${err.statusCode})`));
       return 1;
     }
+
     io.stderr(colors.error(`error: ${(err as Error)?.message ?? String(err)}`));
+
     return 1;
   }
 }
