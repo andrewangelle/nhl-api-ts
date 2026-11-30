@@ -102,7 +102,7 @@ describe('scrape', () => {
         'scrape',
         'pbp',
         ...form,
-        '--storage',
+        '--out-dir',
         storage,
       ]);
       assert.equal(result.code, 0, form.join(' '));
@@ -123,7 +123,7 @@ describe('scrape', () => {
         'scrape',
         'pbp',
         ...form,
-        '--storage',
+        '--out-dir',
         join(storage, String(gameForms.indexOf(form))),
       ]);
       assert.equal(result.code, 0, form.join(' '));
@@ -141,7 +141,7 @@ describe('scrape', () => {
       'pbp',
       '--games',
       '2015020001',
-      '--storage',
+      '--out-dir',
       storage,
     ]);
 
@@ -161,7 +161,7 @@ describe('scrape', () => {
 
   it('runs when global flags come before scrape', async () => {
     const result = await run([
-      '--storage',
+      '--out-dir',
       storage,
       'scrape',
       'pbp',
@@ -178,10 +178,10 @@ describe('scrape', () => {
     const result = await run(
       [
         'scrape',
-        'shifts',
+        'shift-chart-data',
         '--seasons',
         '20152016',
-        '--storage',
+        '--out-dir',
         storage,
         '--format',
         'csv',
@@ -208,14 +208,16 @@ describe('scrape', () => {
       'pbp',
       '--games',
       '2015020001',
-      '--storage',
+      '--out-dir',
       storage,
       '--format',
       'json',
       '--concurrency',
       '3',
-      '--request-delay',
+      '--request-delay-ms',
       '0',
+      '--game-types',
+      '2,3',
       '--timeout',
       '12',
       '--debug',
@@ -228,6 +230,7 @@ describe('scrape', () => {
         format: 'json',
         concurrency: 3,
         requestDelayMs: 0,
+        gameTypes: [2, 3],
         timeout: 12,
         debug: true,
       },
@@ -236,7 +239,14 @@ describe('scrape', () => {
 
   it('exits 0 when a game fails, then retries it', async () => {
     const failing = await run(
-      ['scrape', 'shifts', '--games', '2015020001', '--storage', storage],
+      [
+        'scrape',
+        'shift-chart-data',
+        '--games',
+        '2015020001',
+        '--out-dir',
+        storage,
+      ],
       nhlApi({ shiftChart: (gameId) => shifts(gameId, { data: [] }) }),
     );
 
@@ -254,9 +264,9 @@ describe('scrape', () => {
 
     const retried = await run([
       'scrape',
-      'shifts',
+      'shift-chart-data',
       '--retry-failures',
-      '--storage',
+      '--out-dir',
       storage,
     ]);
 
@@ -270,7 +280,7 @@ describe('scrape', () => {
       'scrape',
       'pbp',
       '--retry-failures',
-      '--storage',
+      '--out-dir',
       storage,
     ]);
 
@@ -284,7 +294,7 @@ describe('scrape', () => {
 
   it('exits 1 when listing the season fails', async () => {
     const rules = await run(
-      ['scrape', 'pbp', '--seasons', '20152016', '--storage', storage],
+      ['scrape', 'pbp', '--seasons', '20152016', '--out-dir', storage],
       () => ({ status: 503 }),
     );
     assert.equal(rules.code, 1);
@@ -292,7 +302,7 @@ describe('scrape', () => {
     mock.restoreAll();
 
     const schedule = await run(
-      ['scrape', 'pbp', '--seasons', '20152016', '--storage', storage],
+      ['scrape', 'pbp', '--seasons', '20152016', '--out-dir', storage],
       (url) =>
         url.includes('/schedule/')
           ? { status: 500 }
@@ -315,9 +325,11 @@ describe('scrape', () => {
       ['scrape', 'pbp', 'extra', '--games', '2015020001'],
       ['scrape', 'pbp', '--games', '2015020001', '--compact'],
       ['scrape', 'pbp', '--games'],
+      ['scrape', 'pbp', '--seasons', '20152016', '--game-types', '2,x'],
+      ['scrape', 'shifts', '--games', '2015020001'],
     ];
     for (const argv of cases) {
-      const result = await run([...argv, '--storage', storage]);
+      const result = await run([...argv, '--out-dir', storage]);
       assert.equal(result.code, 2, argv.join(' '));
       assert.match(result.stderr, /^error: /, argv.join(' '));
       assert.match(result.stderr, /Usage: nhl-api-ts scrape/, argv.join(' '));
@@ -330,7 +342,7 @@ describe('scrape', () => {
     for (const argv of [
       ['scrape', '--help'],
       ['scrape', 'pbp', '--help'],
-      ['scrape', 'shifts', '-h'],
+      ['scrape', 'shift-chart-data', '-h'],
     ]) {
       const result = await run(argv);
       assert.equal(result.code, 0);

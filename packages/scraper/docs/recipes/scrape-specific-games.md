@@ -19,7 +19,7 @@ await scraper.pbp.scrapeGames({ gameIds: ['2023020280', '2023030411'] });
 ```
 
 ```bash
-nhl-api-ts scrape pbp --games 2023020280 2023030411 --storage ./data
+nhl-api-ts scrape pbp --games 2023020280 2023030411 --out-dir ./data
 ```
 
 Ids are deduped and grouped by season, so ids from several seasons in one
@@ -59,7 +59,7 @@ From the command line, ids can come from anywhere that prints them. Commas
 or spaces both work:
 
 ```bash
-nhl-api-ts scrape shifts --games "$(paste -sd, game-ids.txt)" --storage ./data
+nhl-api-ts scrape shift-chart-data --games "$(paste -sd, game-ids.txt)" --out-dir ./data
 ```
 
 ## Games already on disk

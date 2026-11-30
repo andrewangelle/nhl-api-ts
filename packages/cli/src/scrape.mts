@@ -14,7 +14,7 @@ const BIN = 'nhl-api-ts';
 
 const SOURCES = {
   pbp: 'pbp',
-  shifts: 'shiftChartData',
+  'shift-chart-data': 'shiftChartData',
 } as const;
 
 const SCRAPE_OPTIONS = {
@@ -22,10 +22,11 @@ const SCRAPE_OPTIONS = {
   seasons: { type: 'string' },
   games: { type: 'string' },
   'retry-failures': { type: 'boolean' },
-  storage: { type: 'string' },
+  'out-dir': { type: 'string' },
   format: { type: 'string' },
   concurrency: { type: 'string' },
-  'request-delay': { type: 'string' },
+  'request-delay-ms': { type: 'string' },
+  'game-types': { type: 'string' },
   timeout: { type: 'string' },
   debug: { type: 'boolean' },
 } as const;
@@ -33,10 +34,11 @@ const SCRAPE_OPTIONS = {
 /** Flags that take the next token as their value, so it isn't read as the module name. */
 const VALUE_FLAGS = new Set([
   '--timeout',
-  '--storage',
+  '--out-dir',
   '--format',
   '--concurrency',
-  '--request-delay',
+  '--request-delay-ms',
+  '--game-types',
 ]);
 
 export const SCRAPE_HELP = `Usage: ${BIN} scrape <source> (--seasons <first> [last] | --games <id...> | --retry-failures) [options]
@@ -45,24 +47,25 @@ Download play-by-play or shift chart data per game to disk. Games already on
 disk are skipped, so an interrupted run resumes where it stopped.
 
 Sources:
-  pbp     Play-by-play (game-center play-by-play)
-  shifts  Shift chart data (game-center shift-chart-data)
+  pbp               Play-by-play (game-center play-by-play)
+  shift-chart-data  Shift chart data (game-center shift-chart-data)
 
 Options:
   --seasons <first> [last]  Season range in YYYYYYYY format, e.g. 20152016 20172018
   --games <id...>           Game ids, space or comma separated, e.g. 2015020001 2016020001
-  --retry-failures          Re-scrape the games recorded in <storage>/<source>-failures.json
-  --storage <dir>           Storage directory (default: ./.nhl-api-scraper)
+  --retry-failures          Re-scrape the games recorded in <out-dir>/<pbp|shifts>-failures.json
+  --out-dir <dir>           Output directory (default: ./.nhl-api-scraper)
   --format <format>         json, json.gz or csv (default: json.gz)
   --concurrency <n>         Parallel requests (default: 2)
-  --request-delay <ms>      Pause after each fetched game (default: 1000)
+  --request-delay-ms <ms>   Pause after each fetched game (default: 1000)
+  --game-types <types>      Game types for --seasons, comma separated (default: 2,3)
   --timeout <seconds>       Request timeout (default: 30)
   --debug                   Log requests to stderr
   -h, --help                Show help
 
 Examples:
   ${BIN} scrape pbp --seasons 20152016 20172018 --format csv
-  ${BIN} scrape shifts --games 2015020001 2016020001 --storage ./data`;
+  ${BIN} scrape shift-chart-data --games 2015020001 2016020001 --out-dir ./data`;
 
 /** Index of the `scrape` token when it is the module name, else -1. */
 export function findScrapeIndex(argv: string[]): number {
@@ -180,8 +183,8 @@ function parseScrape(argv: string[]): ScrapeCommand {
 
   const options: ScraperOptions = {};
 
-  if (typeof values.storage === 'string') {
-    options.outDir = values.storage;
+  if (typeof values['out-dir'] === 'string') {
+    options.outDir = values['out-dir'];
   }
 
   if (typeof values.format === 'string') {
@@ -192,10 +195,16 @@ function parseScrape(argv: string[]): ScrapeCommand {
     options.concurrency = parseNumber('--concurrency', values.concurrency);
   }
 
-  if (typeof values['request-delay'] === 'string') {
+  if (typeof values['request-delay-ms'] === 'string') {
     options.requestDelayMs = parseNumber(
-      '--request-delay',
-      values['request-delay'],
+      '--request-delay-ms',
+      values['request-delay-ms'],
+    );
+  }
+
+  if (typeof values['game-types'] === 'string') {
+    options.gameTypes = splitList(values['game-types']).map((gameType) =>
+      parseNumber('--game-types', gameType),
     );
   }
 
