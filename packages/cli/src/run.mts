@@ -5,14 +5,9 @@ import {
   createNHLClient,
   NHLApiException,
 } from '@nhl-api-ts/sdk';
+import { type ArgSpec, UsageError } from '#src/arg-spec.mjs';
 import { colors } from '#src/colors.mjs';
-import {
-  type ArgSpec,
-  type CommandSpec,
-  MODULES,
-  type ModuleSpec,
-  UsageError,
-} from '#src/commands.mjs';
+import { type CommandSpec, MODULES, type ModuleSpec } from '#src/commands.mjs';
 import type { CliIO } from '#src/io.mjs';
 import { findScrapeIndex, runScrape } from '#src/scrape.mjs';
 

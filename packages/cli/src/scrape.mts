@@ -6,8 +6,8 @@ import {
   type ScraperSource,
 } from '@nhl-api-ts/scraper';
 import { NHLApiException } from '@nhl-api-ts/sdk';
+import { UsageError } from '#src/arg-spec.mjs';
 import { colors } from '#src/colors.mjs';
-import { UsageError } from '#src/commands.mjs';
 import type { CliIO } from '#src/io.mjs';
 
 const BIN = 'nhl-api-ts';
