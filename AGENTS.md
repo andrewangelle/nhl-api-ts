@@ -115,7 +115,8 @@ packages/sdk/
 packages/cli/
   src/
     cli.mts            bin entry (#!/usr/bin/env node)
-    commands.mts       MODULES: the CLI spec for every SDK method
+    commands.mts       MODULES: the CLI spec (ModuleSpec/CommandSpec) for every SDK method
+    arg-spec.mts       ArgSpec, UsageError, shared flag definitions and query-filter args
     run.mts            argument parsing, help, --version, exit codes
     scrape.mts         `scrape` command: its own parser and help, runs @nhl-api-ts/scraper
     io.mts             CliIO (stdout/stderr, createClient/createScraper test seams)
@@ -189,7 +190,8 @@ Paths in the rest of this file (`src/`, `test/`, `docs/`, ...) are relative to
 1. Add the method to the module class in `src/api/<module>.mts`, with a JSDoc
    block that has `@param params.x` lines and an `@example` that shows the
    real URL or an SDK call.
-2. Add a matching `CommandSpec` in `packages/cli/src/commands.mts`.
+2. Add a matching `CommandSpec` in `packages/cli/src/commands.mts` (reuse or
+   add shared `ArgSpec`s in `packages/cli/src/arg-spec.mts`).
    `packages/cli/test/cli.test.mts` ("exposes every SDK method as a command") fails if an
    SDK method has no CLI command. That test lists methods from the class
    prototype, so if you add a **private** helper method, add its name to the
