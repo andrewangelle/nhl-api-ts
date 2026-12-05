@@ -11,6 +11,7 @@ import type {
   PositionCode,
   SeriesStatus,
   ShotType,
+  SpecialEvent,
   TeamLogo,
   TeamOdd,
   TvBroadcast,
@@ -180,6 +181,8 @@ export interface DailyScoresGame {
   gameOutcome?: GameOutcome;
   /** Absent before the game is played */
   goals?: GameGoal[];
+  /** Only present for games in a special event series (for example, the Original 6 Series) */
+  specialEvent?: SpecialEvent;
   /** Only present before the game starts */
   ticketsLink?: string;
   /** Only present before the game starts */

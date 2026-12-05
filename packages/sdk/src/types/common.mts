@@ -112,3 +112,9 @@ export interface TeamOdd {
   value: string;
   description?: string;
 }
+
+export interface SpecialEvent {
+  parentId: number;
+  name: LocalizedString;
+  lightLogoUrl?: LocalizedString;
+}

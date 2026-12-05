@@ -1232,6 +1232,7 @@ export interface DailyScoresGame {
     season: number;
     seriesStatus?: SeriesStatus;
     seriesUrl?: string;
+    specialEvent?: SpecialEvent;
     // (undocumented)
     startTimeUTC: string;
     teamLeaders?: GameTeamLeader[];
