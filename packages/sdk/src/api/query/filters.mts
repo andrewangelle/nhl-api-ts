@@ -1,3 +1,4 @@
+import { cayenneString } from '#src/api/query/cayenne.mjs';
 import type { Id } from '#src/utils.mjs';
 
 export const PositionTypes = {
@@ -93,9 +94,9 @@ export function toQuery(filter: Filter): string {
       return `decision='${filter.decision}'`;
     }
     case 'draft': {
-      return filter.round
-        ? `draftYear=${filter.year} and draftRound=${filter.round}`
-        : `draftYear=${filter.year}`;
+      return filter.round === undefined
+        ? `draftYear=${filter.year}`
+        : `draftYear=${filter.year} and draftRound=${filter.round}`;
     }
     case 'experience': {
       return `isRookie='${filter.isRookie ? '1' : '0'}'`;
@@ -107,10 +108,10 @@ export function toQuery(filter: Filter): string {
       return `gameTypeId=${filter.gameType}`;
     }
     case 'homeRoad': {
-      return `homeRoad='${filter.homeRoad}'`;
+      return `homeRoad=${cayenneString(filter.homeRoad)}`;
     }
     case 'nationality': {
-      return `nationalityCode='${filter.nationCode}'`;
+      return `nationalityCode=${cayenneString(filter.nationCode)}`;
     }
     case 'opponent': {
       return `opponentFranchiseId=${filter.opponentId}`;
@@ -130,7 +131,7 @@ export function toQuery(filter: Filter): string {
       return `seasonId >= ${filter.start} and seasonId <= ${filter.end}`;
     }
     case 'shootCatch': {
-      return `shootsCatches='${filter.shootCatch}'`;
+      return `shootsCatches=${cayenneString(filter.shootCatch)}`;
     }
     case 'status': {
       if (filter.isHallOfFame) {
