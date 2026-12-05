@@ -48,6 +48,8 @@ Run these from the repository root. They forward to the packages with
 ```bash
 pnpm install
 pnpm test                    # node:test in every package, runs src/*.mts directly (--conditions=source)
+pnpm test:oracles            # oracle files (test/oracles/*.oracle.mts) in the SDK and scraper, on Vitest
+pnpm oracle-gaps             # oracle gap check: mutates the code the oracles own (minutes; weekly in CI)
 pnpm typecheck               # tsc --noEmit on every package
 pnpm typecheck:test          # typecheck the SDK, CLI and scraper tests
 pnpm typecheck:examples      # typecheck the SDK examples/
@@ -75,7 +77,7 @@ Run a single test file from `packages/sdk` with
 `node --conditions=source --test test/teams.test.mts`.
 
 Before you finish a change, run (from the root):
-`pnpm lint:check && pnpm typecheck && pnpm typecheck:test && pnpm typecheck:examples && pnpm typecheck:types && pnpm typecheck:scripts && pnpm test`.
+`pnpm lint:check && pnpm typecheck && pnpm typecheck:test && pnpm typecheck:examples && pnpm typecheck:types && pnpm typecheck:scripts && pnpm test && pnpm test:oracles`.
 CI also runs `pnpm build`, `pnpm api:report` and `pnpm docs:llms` and fails if
 `api-report.md` or `llms-full.txt` changes. After the build it checks that the
 SDK's `./test-utils/*` exports don't resolve without `--conditions=source` and

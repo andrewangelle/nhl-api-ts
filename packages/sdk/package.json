@@ -53,6 +53,8 @@
     "build": "pnpm exec tsc",
     "test": "node --conditions=source --test \"test/**/*.test.mts\"",
     "test:update-snapshots": "node --conditions=source --test --test-update-snapshots \"test/**/*.test.mts\"",
+    "test:oracles": "vitest run --config vitest.config.mts",
+    "oracle-gaps": "oracle-gaps --package . --config vitest.config.mts --source src/api/query/filters.mts,src/api/query/builder.mts,src/api/stats.mts",
     "typecheck": "pnpm exec tsc --noEmit",
     "typecheck:test": "pnpm exec tsc -p test",
     "typecheck:examples": "pnpm exec tsc -p examples",

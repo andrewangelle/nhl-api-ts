@@ -24,6 +24,8 @@
     "release": "pnpm build && changeset publish",
     "scraper:live-check": "pnpm --filter @nhl-api-ts/scraper run live-check",
     "test": "pnpm -r test",
+    "test:oracles": "pnpm -r --if-present test:oracles",
+    "oracle-gaps": "pnpm -r --if-present oracle-gaps",
     "typecheck": "pnpm -r typecheck",
     "typecheck:examples": "pnpm --filter @nhl-api-ts/sdk run typecheck:examples",
     "typecheck:scripts": "pnpm -r --if-present typecheck:scripts",

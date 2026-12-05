@@ -1,2 +1,7 @@
 packages:
   - packages/*
+
+# esbuild comes in for the oracle gap check (oracle-gaps bundles workspace
+# packages with it); its install script only verifies the platform binary.
+allowBuilds:
+  esbuild: false
