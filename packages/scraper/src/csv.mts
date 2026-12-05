@@ -1,11 +1,19 @@
 export type CsvValue = string | number | boolean | null | undefined;
 export type CsvRow = Record<string, CsvValue>;
 
-/** Flattens nested objects to dot-path columns; arrays become JSON strings. */
+/**
+ * Flattens nested objects to dot-path columns; arrays become JSON strings and
+ * an empty object becomes `{}`, so no field is dropped.
+ */
 export function flatten(value: object, prefix = '', row: CsvRow = {}): CsvRow {
   for (const [key, child] of Object.entries(value)) {
     const column = prefix ? `${prefix}.${key}` : key;
-    if (Array.isArray(child)) {
+    if (
+      Array.isArray(child) ||
+      (child !== null &&
+        typeof child === 'object' &&
+        Object.keys(child).length === 0)
+    ) {
       row[column] = JSON.stringify(child);
     } else if (child !== null && typeof child === 'object') {
       flatten(child, column, row);
@@ -17,10 +25,8 @@ export function flatten(value: object, prefix = '', row: CsvRow = {}): CsvRow {
 }
 
 function escapeCell(value: CsvValue): string {
-  if (value === null || value === undefined) {
-    return '';
-  }
-  const text = String(value);
+  // null and undefined are empty cells.
+  const text = String(value ?? '');
   return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
@@ -43,7 +49,12 @@ export function toCsv(rows: CsvRow[], columns: readonly string[]): string {
   const lines = [
     header.map(escapeCell).join(','),
     ...rows.map((row) =>
-      header.map((column) => escapeCell(row[column])).join(','),
+      // Own fields only: a row without `toString` must not read Object.prototype's.
+      header
+        .map((column) =>
+          escapeCell(Object.hasOwn(row, column) ? row[column] : undefined),
+        )
+        .join(','),
     ),
   ];
   return `${lines.join('\n')}\n`;

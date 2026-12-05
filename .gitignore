@@ -4,3 +4,5 @@ build
 .env
 .api-types
 .nhl-api-scraper
+**/.oracle-gaps*
+oracles-feedback.md
