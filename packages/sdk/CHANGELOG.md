@@ -1,5 +1,13 @@
 # @nhl-api-ts/sdk
 
+## 0.4.2
+
+### Patch Changes
+
+- [#25](https://github.com/andrewangelle/nhl-api-ts/pull/25) [`ba40873`](https://github.com/andrewangelle/nhl-api-ts/commit/ba40873a59172f7fc03a969eef34a7ae603af717) Thanks [@andrewangelle](https://github.com/andrewangelle)! - Updated types:
+  
+  **Game Center**: Add optional `specialEvent` to DailyScoresGame (for example, the Original 6 Series)
+
 ## 0.4.1
 
 ### Patch Changes
