@@ -34,7 +34,11 @@ export function buildQuery(
       errors.push(error);
       continue;
     }
-    outputFilters.push(toQuery(filter));
+    // A filter that matches everything (`filter.status()`) has no clause.
+    const clause = toQuery(filter);
+    if (clause) {
+      outputFilters.push(clause);
+    }
   }
 
   return {
