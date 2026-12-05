@@ -9,6 +9,7 @@ import type {
   PeriodDescriptor,
   PeriodType,
   SeriesStatus,
+  SpecialEvent,
   TeamLogo,
   TeamOdd,
   TvBroadcast,
@@ -113,12 +114,6 @@ export interface ScheduleHomeTeam {
   radioLink?: string;
   promoLink?: string;
   promoDesc?: string;
-}
-
-export interface SpecialEvent {
-  parentId: number;
-  name: LocalizedString;
-  lightLogoUrl?: LocalizedString;
 }
 
 export interface GameWeekDay {
