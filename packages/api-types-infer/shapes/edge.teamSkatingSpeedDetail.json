@@ -3,7 +3,7 @@
   ".skatingSpeedDetails": "array",
   ".skatingSpeedDetails[]": "object",
   ".skatingSpeedDetails[].bursts18To20": "object",
-  ".skatingSpeedDetails[].bursts18To20.leagueAvg": "float",
+  ".skatingSpeedDetails[].bursts18To20.leagueAvg": "float|integer",
   ".skatingSpeedDetails[].bursts18To20.rank": "integer",
   ".skatingSpeedDetails[].bursts18To20.value": "integer",
   ".skatingSpeedDetails[].bursts20To22": "object",

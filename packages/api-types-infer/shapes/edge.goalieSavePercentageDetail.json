@@ -29,6 +29,7 @@
   ".savePctgLast10[].homeTeam.abbrev": "string",
   ".savePctgLast10[].homeTeam.commonName": "object",
   ".savePctgLast10[].homeTeam.commonName.default": "string",
+  ".savePctgLast10[].homeTeam.commonName.fr": "string?",
   ".savePctgLast10[].homeTeam.placeNameWithPreposition": "object",
   ".savePctgLast10[].homeTeam.placeNameWithPreposition.default": "string",
   ".savePctgLast10[].homeTeam.placeNameWithPreposition.fr": "string",
