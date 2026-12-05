@@ -6,7 +6,7 @@ import type { ScraperConfig, ScraperFormat } from '#src/config.mjs';
 
 const gzipAsync = promisify(gzip);
 
-export async function exists(path: string) {
+export async function exists(path: string): Promise<boolean> {
   try {
     await stat(path);
     return true;

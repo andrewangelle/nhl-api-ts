@@ -1041,17 +1041,21 @@ always JSON.
 
 - `json`: the API response, compact `JSON.stringify`.
 - `json.gz`: the same, gzipped.
-- `csv`: RFC 4180 with a header row. Nested fields become dot-path columns
-  (`periodDescriptor.number`), arrays become JSON strings. The columns below
-  are always written, in this order; any field the list doesn't know is
-  appended, sorted, so nothing is dropped.
+- `csv`: RFC 4180 quoting with a header row, and LF (`\n`) line endings.
+  Nested fields become dot-path columns (`periodDescriptor.number`), arrays
+  become JSON strings, and an empty object is written as `{}`. The columns
+  below are always written, in this order; any field the list doesn't know is
+  appended, sorted, so nothing is dropped. Two exceptions, for keys the API
+  doesn't send: a key that itself contains a `.` shares its column with the
+  nested path of the same name, and a top-level field named `__proto__` is
+  not written.
 
 **Shifts CSV:** one row per shift in `data`: `id, gameId, teamId, teamAbbrev,
 teamName, playerId, firstName, lastName, period, shiftNumber, startTime,
 endTime, duration, typeCode, detailCode, eventNumber, eventDescription,
 hexValue`. The `total` field is dropped.
 
-**Play-by-play CSV:** one row per play, in the API's `sortOrder`. The game
+**Play-by-play CSV:** one row per play, in the order the API sends them. The game
 columns come first: `gameId, season, gameType, gameDate, awayTeamId,
 awayTeamAbbrev, homeTeamId, homeTeamAbbrev`. Then the play: `eventId,
 sortOrder, periodDescriptor.*, timeInPeriod, timeRemaining, situationCode,

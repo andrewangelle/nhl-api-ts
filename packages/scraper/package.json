@@ -60,7 +60,12 @@
     "@nhl-api-ts/sdk": "workspace:^"
   },
   "devDependencies": {
+    "@tanstack/oracles": "0.0.1",
     "@types/node": "^26.2.0",
-    "typescript": "^7.0.2"
+    "esbuild": "^0.28.2",
+    "fast-check": "^4.11.0",
+    "typescript": "^7.0.2",
+    "vite": "8.4.1",
+    "vitest": "^5.1.2"
   }
 }
