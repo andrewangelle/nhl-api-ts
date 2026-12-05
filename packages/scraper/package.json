@@ -51,6 +51,8 @@
   "scripts": {
     "build": "pnpm exec tsc",
     "test": "node --conditions=source --test \"test/**/*.test.mts\"",
+    "test:oracles": "vitest run --config vitest.config.mts",
+    "oracle-gaps": "oracle-gaps --package . --config vitest.config.mts --source src/run.mts,src/storage.mts,src/csv.mts,src/sources/shifts.mts,src/sources/pbp.mts,src/logger.mts",
     "typecheck": "pnpm exec tsc --noEmit",
     "typecheck:test": "pnpm exec tsc -p test",
     "typecheck:scripts": "pnpm exec tsc -p scripts",

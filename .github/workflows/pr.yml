@@ -71,6 +71,9 @@ jobs:
       - name: Test
         run: pnpm test
 
+      - name: Oracles
+        run: pnpm test:oracles
+
       - name: Generated files are up to date
         run: |
           pnpm api:report

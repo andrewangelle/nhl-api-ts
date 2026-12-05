@@ -1,0 +1,72 @@
+name: Oracle Gap Check
+
+# Runs the oracles against mutants of the code they own (@tanstack/oracles)
+# and reports each change no law notices. Slower than `pnpm test:oracles`,
+# so it runs weekly, on demand, and on PRs that touch owned code.
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - packages/sdk/src/api/query/**
+      - packages/sdk/src/api/stats.mts
+      - packages/sdk/test/oracles/**
+      - packages/scraper/src/**
+      - packages/scraper/test/oracles/**
+
+concurrency: ${{ github.workflow }}-${{ github.ref }}
+
+permissions:
+  contents: read
+
+jobs:
+  gaps:
+    name: oracle gaps (${{ matrix.package }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [sdk, scraper]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Exit 0 means the run completed, gaps or not; 2 is a refusal and 3 a
+      # gap-check error, and both fail the job.
+      - name: Gap check
+        run: >
+          pnpm --filter @nhl-api-ts/${{ matrix.package }} oracle-gaps
+          --seed ${{ github.run_id }}
+          --out "$RUNNER_TEMP/oracle-gaps"
+
+      - name: Report
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/oracle-gaps/summary.md" ]; then
+            cat "$RUNNER_TEMP/oracle-gaps/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oracle-gaps-${{ matrix.package }}
+          path: ${{ runner.temp }}/oracle-gaps
+          if-no-files-found: ignore
