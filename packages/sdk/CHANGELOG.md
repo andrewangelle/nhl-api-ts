@@ -1,5 +1,15 @@
 # @nhl-api-ts/sdk
 
+## 0.4.3
+
+### Patch Changes
+
+- [#27](https://github.com/andrewangelle/nhl-api-ts/pull/27) [`d8e0a97`](https://github.com/andrewangelle/nhl-api-ts/commit/d8e0a9711ca153584c5c59c9b7d1e70ce5070393) Thanks [@andrewangelle](https://github.com/andrewangelle)! - Bugfixes:
+  
+  - filter.status() with no options left a dangling and in the stats query, so the API returned a 400.
+  - Quotes in filter values (nationality, homeRoad, shootCatch) weren't escaped. A ' broke the query or changed which rows it matched.
+  - filter.draft(year, 0) silently dropped the round.
+
 ## 0.4.2
 
 ### Patch Changes

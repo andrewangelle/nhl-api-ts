@@ -1,5 +1,17 @@
 # @nhl-api-ts/scraper
 
+## 0.1.1
+
+### Patch Changes
+
+- [#27](https://github.com/andrewangelle/nhl-api-ts/pull/27) [`b9bf9e8`](https://github.com/andrewangelle/nhl-api-ts/commit/b9bf9e81d311747afae79f247be3a4a59be15a9f) Thanks [@andrewangelle](https://github.com/andrewangelle)! - Bugfixes:
+  
+  - CSV: an empty object ({}) disappeared from the file.
+  - CSV: a column named like an object built-in (toString, constructor) put function toString() { [native code] } into rows that lacked that field.
+  - CSV: escapeCell had a branch whose result no input could tell apart from the rest of the function.
+- Updated dependencies [[`d8e0a97`](https://github.com/andrewangelle/nhl-api-ts/commit/d8e0a9711ca153584c5c59c9b7d1e70ce5070393)]:
+  - @nhl-api-ts/sdk@0.4.3
+
 ## 0.1.0
 
 ### Minor Changes
