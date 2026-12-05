@@ -94,5 +94,6 @@
   ".wins[].teamLogo": "string",
   ".wins[].teamName": "object",
   ".wins[].teamName.default": "string",
+  ".wins[].teamName.fr": "string?",
   ".wins[].value": "integer"
 }

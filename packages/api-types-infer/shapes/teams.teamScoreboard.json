@@ -35,6 +35,7 @@
   ".gamesByDate[].games[].homeTeam.abbrev": "string",
   ".gamesByDate[].games[].homeTeam.commonName": "object",
   ".gamesByDate[].games[].homeTeam.commonName.default": "string",
+  ".gamesByDate[].games[].homeTeam.commonName.fr": "string?",
   ".gamesByDate[].games[].homeTeam.id": "integer",
   ".gamesByDate[].games[].homeTeam.logo": "string",
   ".gamesByDate[].games[].homeTeam.name": "object",

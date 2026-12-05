@@ -117,6 +117,7 @@
   ".gameWeek[].games[].winningGoalScorer.lastName.default": "string",
   ".gameWeek[].games[].winningGoalScorer.lastName.fi": "string?",
   ".gameWeek[].games[].winningGoalScorer.lastName.sk": "string?",
+  ".gameWeek[].games[].winningGoalScorer.lastName.sv": "string?",
   ".gameWeek[].games[].winningGoalScorer.playerId": "integer",
   ".gameWeek[].numberOfGames": "integer",
   ".nextStartDate": "string",

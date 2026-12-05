@@ -29,7 +29,7 @@
   ".skatingDistanceDetails[].distanceMaxGame.overlay.player.firstName.default": "string",
   ".skatingDistanceDetails[].distanceMaxGame.overlay.player.lastName": "object",
   ".skatingDistanceDetails[].distanceMaxGame.overlay.player.lastName.default": "string",
-  ".skatingDistanceDetails[].distanceMaxGame.percentile": "float",
+  ".skatingDistanceDetails[].distanceMaxGame.percentile": "float|integer",
   ".skatingDistanceDetails[].distanceMaxPeriod": "object",
   ".skatingDistanceDetails[].distanceMaxPeriod.imperial": "float",
   ".skatingDistanceDetails[].distanceMaxPeriod.leagueAvg": "object",

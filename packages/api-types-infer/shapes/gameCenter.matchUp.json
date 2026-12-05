@@ -196,6 +196,7 @@
   ".matchup.skaterSeasonStats.skaters[].name.default": "string",
   ".matchup.skaterSeasonStats.skaters[].name.fi": "string?",
   ".matchup.skaterSeasonStats.skaters[].name.sk": "string?",
+  ".matchup.skaterSeasonStats.skaters[].name.sv": "string?",
   ".matchup.skaterSeasonStats.skaters[].pim": "integer",
   ".matchup.skaterSeasonStats.skaters[].playerId": "integer",
   ".matchup.skaterSeasonStats.skaters[].plusMinus": "integer",
