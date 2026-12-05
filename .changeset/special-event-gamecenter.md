@@ -1,5 +1,5 @@
 ---
-"nhl-api-ts": patch
+"@nhl-api-ts/sdk": patch
 ---
 
 Updated types:
