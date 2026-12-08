@@ -34,7 +34,7 @@
   ".defensemen[].lastName.sv": "string?",
   ".defensemen[].positionCode": "string",
   ".defensemen[].shootsCatches": "string",
-  ".defensemen[].sweaterNumber": "integer",
+  ".defensemen[].sweaterNumber": "integer?",
   ".defensemen[].weightInKilograms": "integer",
   ".defensemen[].weightInPounds": "integer",
   ".forwards": "array",
