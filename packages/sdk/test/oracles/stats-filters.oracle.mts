@@ -1,7 +1,9 @@
 /*
-This oracle owns the promise that the stats filters become the `cayenneExp` the caller meant: 
+This oracle owns: 
+The promise that the stats filters become the `cayenneExp` the caller meant: 
 the query `buildQuery(filters)` returns, 
-its validation result, and what `skaterStatsWithQueryContext` sends. 
+its validation result, 
+and what `skaterStatsWithQueryContext` sends. 
 
 It owns
 `src/api/query/filters.mts`, 
@@ -68,31 +70,30 @@ A6, the echo: for every list of filters and fact filter,
 fact filter passed, or `gamesPlayed>=1` (the `QueryContext` JSDoc: "the
 original filters ... a base fact query (defaults to "gamesPlayed>=1")"). 
 
-A caller who breaks A1 or A3 gets a
-`BadRequestException`, or a query that matches more rows than they asked for.
+A caller who breaks A1 or A3 gets a `BadRequestException`, 
+or a query that matches more rows than they asked for.
 
-The model builds each filter's expected clause from the table, as text
-pieces and literal pieces. The check matches each filter's own `toQuery`
-clause (public, so `status()` owes `''`), then walks production's query left
-to right against the clauses: a missing or extra " and " is A1, a text piece that differs is
-A2, and a literal that does not decode to its value (by the Cayenne grammar's
-escapes, not by `cayenneString`) is A3. 
+The model builds each filter's expected clause from the table, as text pieces and literal pieces. 
+The check matches each filter's own `toQuery` clause (public, so `status()` owes `''`), 
+then walks production's query left to right against the clauses: 
+a missing or extra " and " is A1, 
+a text piece that differs is A2, 
+and a literal that does not decode to its value (by the Cayenne grammar's escapes, not by `cayenneString`) is A3. 
 
 Each law's property reports only its own kind of mismatch. 
-The driver calls the public `filter.*` helpers, with 
-positions written as `PositionTypes` members or as their codes (`'F'`),
-`toQuery` and `buildQuery`, then `skaterStatsWithQueryContext` with a fetch stub that
-records the URL and answers a fixed page.
+The driver calls the public `filter.*` helpers, 
+with positions written as `PositionTypes` members or as their codes (`'F'`), `toQuery` and `buildQuery`, 
+then `skaterStatsWithQueryContext` with a fetch stub that records the URL and answers a fixed page.
 
 The report's default sort comes from the public `defaultSortForReport`, which the driver calls and records:
 A5 owes the same sort, not a copy of the table. It records a thrown error as an observation.
 
-Limits: `Id` values are whole numbers and canonical digit strings; a
-non-digit string, a negative number, `-0` and `NaN` are not generated,
-because what a numeric filter should do with them is not decided. String
-values exclude lone surrogates: the URL encoding replaces them, and what the
-filters owe there is not decided. A fact filter passed explicitly as `gamesPlayed>=1` is not
-generated.
+Limits: `Id` values are whole numbers and canonical digit strings; 
+a non-digit string, a negative number, `-0` and `NaN` are not generated,
+because what a numeric filter should do with them is not decided. 
+String values exclude lone surrogates: the URL encoding replaces them, 
+and what the filters owe there is not decided. 
+A fact filter passed explicitly as `gamesPlayed>=1` is not generated.
 */
 import {
   differs,
@@ -116,7 +117,7 @@ import {
   toQuery,
 } from '#src/index.mjs';
 
-// -------------------- histories ----------------------------
+// ------- histories -------------------------------------------
 
 /** A position as a caller writes it: a `PositionTypes` member, or its code. */
 type PositionArg = keyof typeof PositionTypes | 'F' | 'C' | 'L' | 'R' | 'D';
@@ -240,7 +241,7 @@ const historyArb: fc.Arbitrary<History> = fc.record({
   }),
 });
 
-// ------ model ---------------------------------
+// ------- model ---------------------------------
 
 /** A piece of an expected clause: exact text, or a value owed as a literal. */
 type Piece = { text: string } | { literal: string };
@@ -262,16 +263,20 @@ interface Expected {
 }
 
 const DEFAULT_FACT = 'gamesPlayed>=1';
+
 /** The fixed page the fetch stub answers. */
 const PAGE = { data: [{ playerId: 8478402, points: 1 }], total: 1 };
+
 // The reports whose rows have no gamesPlayed (skaterStatsWithQueryContext JSDoc).
 const REPORTS_WITHOUT_GAMES_PLAYED = ['shootout', 'penaltyShots'];
+
 // docs/errors.md, Query builder validation.
 const DECISION_ERROR = 'Decision value must be one of [W, L, O]';
 
 // The recipe's table and example output: forwards are one bracketed group
 // of L, R and C; every other member is its own position code.
 const FORWARDS = "(positionCode='L' or positionCode='R' or positionCode='C')";
+
 const POSITION_CLAUSES: Record<PositionArg, string> = {
   ALL_FORWARDS: FORWARDS,
   CENTER: "positionCode='C'",
@@ -364,7 +369,7 @@ function model(history: History): Expected {
   };
 }
 
-// ------------------------------------------------------------------ driver
+// ------- driver ----------------------------------------------------------
 
 function toFilter(arg: FilterArg): Filter {
   switch (arg.kind) {
@@ -468,13 +473,14 @@ async function driver(
       path: url.pathname,
       params: Object.fromEntries(url.searchParams),
     });
+
     observe('returned', returned);
   } catch (error) {
     observe('error', { name: (error as Error).name, message: String(error) });
   }
 }
 
-// ------------------------------------------------------------------- check
+// ------- check ------------------------------------------------------------
 
 const LAW = {
   chain: 'A1 filters are joined with and',
@@ -703,7 +709,7 @@ function sentCheck(
   );
 }
 
-// ---------- reach ---------------------------------------------------------
+// ------- reach ---------------------------------------------------------
 
 const STATE = {
   emptyStatus: 'status() beside a filter with a clause',
@@ -913,7 +919,7 @@ function withQuery(
   );
 }
 
-// -------------------------------------------------------------- properties
+// ------- properties -------------------------------------------------------
 
 oracleProperty({
   id: 'stats-filters-chain',
