@@ -1,54 +1,74 @@
 /*
-This oracle owns the promise that the stats filters become the `cayenneExp`
-the caller meant: the query `buildQuery(filters)` returns, its validation
-result, and what `skaterStatsWithQueryContext` sends. It owns
-`src/api/query/filters.mts`, `src/api/query/builder.mts` and
+This oracle owns the promise that the stats filters become the `cayenneExp` the caller meant: 
+the query `buildQuery(filters)` returns, 
+its validation result, and what `skaterStatsWithQueryContext` sends. 
+
+It owns
+`src/api/query/filters.mts`, 
+`src/api/query/builder.mts` and
 `src/api/stats.mts#skaterStatsWithQueryContext`.
 
 ```ts
 buildQuery([filter.season(20232024, 20232024), filter.status()]).query
   // → "seasonId >= 20232024 and seasonId <= 20232024": status() adds nothing
+
 buildQuery([filter.nationality("O'Neil")]).query // → nationalityCode='O\'Neil'
+
 buildQuery([filter.draft(2015, 0)]).query // → "draftYear=2015 and draftRound=0"
+
 buildQuery([filter.decision('X')]) // → query '', one error, isValidQuery → false
+
 skaterStatsWithQueryContext({ queryContext, reportType: 'shootout' })
   // → GET en/skater/shootout?…cayenneExp=<query>, default fact filter dropped, start 0, limit 25
 ```
 
-`filter.status()` with neither option matches every player, so it has no
-clause. Joining every filter's clause with " and " still emits an empty one:
+`filter.status()` with neither option matches every player, so it has no clause. 
+Joining every filter's clause with " and " still emits an empty one:
 `[season, status()]` ends in " and ", and the stats API answers 400.
 
 Three parts make the query. The clause table gives each filter's meaning,
 from the recipe's table. The chain joins the clauses that mean something.
 String values are Cayenne literals, quoted with `'` and backslash escapes.
 
-The laws. A1, the chain: for every list of filters, `query` is the
-non-empty clauses of the valid filters, in order, joined by " and " ("Filters
-are joined with `and`", docs/recipes/filter-skater-stats.md; `status()`
-"matches active and inactive players", filters.mts). A2, the clause table:
+The laws. 
+
+A1, the chain: 
+for every list of filters, `query` is the non-empty clauses of the valid filters, in order, joined by " and " 
+("Filters are joined with `and`", docs/recipes/filter-skater-stats.md; 
+`status()` "matches active and inactive players", filters.mts). 
+
+A2, the clause table:
 each filter's clause is the one the recipe's table gives; forwards are one
 bracketed OR group of L, R and C; Hall of Fame wins over active; a draft
-round that is given is always sent, `0` included. A3, literals: for every
-string passed to `nationality`, `homeRoad` or `shootCatch`, the clause holds
-one Cayenne string literal that decodes to that string. A4: `buildQuery`
+round that is given is always sent, `0` included. 
+
+A3, literals: 
+for every string passed to `nationality`, `homeRoad` or `shootCatch`, 
+the clause holds one Cayenne string literal that decodes to that string. 
+
+A4: `buildQuery`
 returns for every list, `errors` holds one message per invalid filter, an
 invalid filter adds nothing, and `isValidQuery` is true exactly when
-`errors` is empty (docs/errors.md, Query builder validation). A5, the request: for every
-query context, report type and options, `skaterStatsWithQueryContext` makes
-one GET to `en/skater/<reportType>` with `cayenneExp` equal to
-`context.query`; `factCayenneExp` as given, except that the default
-`gamesPlayed>=1` is dropped for `shootout` and `penaltyShots`; `sort` the
-given `sortExpr`, or the report's default sort when none or `[]` is given;
-`isAggregate` the given `aggregate` (default `false`); `isGame=false`;
-`start` (default 0) and `limit` (default 25); and it returns the response
-body, `{ data, total }` (its JSDoc; docs/recipes/paginate-stats.md; decision
-by Andrew Angelle, GitHub andrewangelle, 2026-12-05: these defaults are the
-contract). A6, the echo: for every list of filters and fact filter,
+`errors` is empty (docs/errors.md, Query builder validation). 
+
+A5, the request: for every query context, report type and options, 
+`skaterStatsWithQueryContext` makes one GET to `en/skater/<reportType>` with `cayenneExp` equal to`context.query`; 
+`factCayenneExp` as given, except that the default`gamesPlayed>=1` is dropped for `shootout` and `penaltyShots`; 
+`sort` the given `sortExpr`, or the report's default sort when none or `[]` is given;
+`isAggregate` the given `aggregate` (default `false`); 
+`isGame=false`;`start` (default 0) and `limit` (default 25); 
+and it returns the response body, `{ data, total }` 
+
+(its JSDoc; docs/recipes/paginate-stats.md; 
+decision by Andrew Angelle, GitHub andrewangelle, 
+2026-12-05: these defaults are the contract). 
+
+A6, the echo: for every list of filters and fact filter,
 `context.filters` is the list passed, in order, and `context.factQuery` is the
 fact filter passed, or `gamesPlayed>=1` (the `QueryContext` JSDoc: "the
-original filters ... a base fact query (defaults to "gamesPlayed>=1")"). A
-caller who breaks A1 or A3 gets a
+original filters ... a base fact query (defaults to "gamesPlayed>=1")"). 
+
+A caller who breaks A1 or A3 gets a
 `BadRequestException`, or a query that matches more rows than they asked for.
 
 The model builds each filter's expected clause from the table, as text
@@ -56,12 +76,15 @@ pieces and literal pieces. The check matches each filter's own `toQuery`
 clause (public, so `status()` owes `''`), then walks production's query left
 to right against the clauses: a missing or extra " and " is A1, a text piece that differs is
 A2, and a literal that does not decode to its value (by the Cayenne grammar's
-escapes, not by `cayenneString`) is A3. Each law's property reports only its
-own kind of mismatch. The driver calls the public `filter.*` helpers, with
+escapes, not by `cayenneString`) is A3. 
+
+Each law's property reports only its own kind of mismatch. 
+The driver calls the public `filter.*` helpers, with 
 positions written as `PositionTypes` members or as their codes (`'F'`),
 `toQuery` and `buildQuery`, then `skaterStatsWithQueryContext` with a fetch stub that
-records the URL and answers a fixed page. The report's default sort comes
-from the public `defaultSortForReport`, which the driver calls and records:
+records the URL and answers a fixed page.
+
+The report's default sort comes from the public `defaultSortForReport`, which the driver calls and records:
 A5 owes the same sort, not a copy of the table. It records a thrown error as an observation.
 
 Limits: `Id` values are whole numbers and canonical digit strings; a
@@ -93,7 +116,7 @@ import {
   toQuery,
 } from '#src/index.mjs';
 
-// ---------------------------------------------------------------- histories
+// -------------------- histories ----------------------------
 
 /** A position as a caller writes it: a `PositionTypes` member, or its code. */
 type PositionArg = keyof typeof PositionTypes | 'F' | 'C' | 'L' | 'R' | 'D';
@@ -217,7 +240,7 @@ const historyArb: fc.Arbitrary<History> = fc.record({
   }),
 });
 
-// ------------------------------------------------------------------- model
+// ------ model ---------------------------------
 
 /** A piece of an expected clause: exact text, or a value owed as a literal. */
 type Piece = { text: string } | { literal: string };
@@ -392,15 +415,19 @@ async function driver(
 ): Promise<void> {
   try {
     const filters = history.filters.map(toFilter);
+
     observe(
       'clauses',
       filters.map((one) => toQuery(one)),
     );
+
     const context =
       history.factQuery === null
         ? buildQuery(filters)
         : buildQuery(filters, history.factQuery);
+
     observe('passed', filters);
+
     observe('context', {
       query: context.query,
       errors: [...context.errors],
@@ -410,13 +437,16 @@ async function driver(
     });
 
     const urls: string[] = [];
+
     const client = createNHLClient({
       fetch: (async (url: string) => {
         urls.push(String(url));
         return new Response(JSON.stringify(PAGE));
       }) as typeof fetch,
     });
+
     const { sortExpr, aggregate, start, limit } = history.request;
+
     const returned = await client.stats.skaterStatsWithQueryContext({
       queryContext: context,
       reportType: history.reportType as 'summary',
@@ -425,11 +455,14 @@ async function driver(
       ...(start === null ? {} : { start }),
       ...(limit === null ? {} : { limit }),
     });
+
     observe(
       'defaultSort',
       JSON.stringify(defaultSortForReport(history.reportType as 'summary')),
     );
+
     const url = new URL(urls[0]);
+
     observe('sent', {
       requests: urls.length,
       path: url.pathname,
@@ -479,17 +512,20 @@ function readLiteral(
   }
   let value = '';
   let index = start + 1;
+
   while (index < query.length) {
     const char = query[index];
     if (char === "'") {
       return { value, end: index + 1 };
     }
+
     if (char !== '\\') {
       value += char;
       index += 1;
       continue;
     }
     const octal = /^[0-3]?[0-7][0-7]?/.exec(query.slice(index + 1));
+
     if (octal) {
       value += String.fromCharCode(Number.parseInt(octal[0], 8));
       index += 1 + octal[0].length;
@@ -516,9 +552,11 @@ function firstMismatch(
       }
       at += ' and '.length;
     }
+
     if (query.startsWith(' and ', at) || query.startsWith('and ', at)) {
       return { law: LAW.chain, at, difference: 'an empty clause in the chain' };
     }
+
     for (const piece of clause) {
       if ('text' in piece) {
         if (!query.startsWith(piece.text, at)) {
@@ -531,7 +569,9 @@ function firstMismatch(
         at += piece.text.length;
         continue;
       }
+
       const literal = readLiteral(query, at);
+
       if (!literal || literal.value !== piece.literal) {
         return {
           law: LAW.literal,
@@ -574,13 +614,16 @@ function queryCheck(law: string) {
     const context = observed(trace, 'context') as
       | ContextObservation
       | undefined;
+
     if (!context) {
       return violation('context', 'buildQuery threw', law, {
         actual: observed(trace, 'error'),
         expected: 'a query context',
       });
     }
+
     const clauses = observed(trace, 'clauses') as unknown[];
+
     for (const [index, owed] of expected.perFilter.entries()) {
       const clause = clauses[index];
       // One filter's clause alone: text after it is a wrong clause, not a chain.
@@ -594,7 +637,9 @@ function queryCheck(law: string) {
                 difference: 'toQuery returned no string',
               }
             : firstMismatch(clause, owed.length > 0 ? [owed] : []);
+
       const ownLaw = own?.law === LAW.chain ? LAW.table : own?.law;
+
       if (own && ownLaw === law) {
         return violation(
           'clauses',
@@ -604,7 +649,9 @@ function queryCheck(law: string) {
         );
       }
     }
+
     const mismatch = firstMismatch(context.query, expected.clauses);
+
     return mismatch?.law === law
       ? violation('context', `${mismatch.difference} at ${mismatch.at}`, law, {
           actual: context.query,
@@ -656,7 +703,7 @@ function sentCheck(
   );
 }
 
-// ------------------------------------------------------------------- reach
+// ---------- reach ---------------------------------------------------------
 
 const STATE = {
   emptyStatus: 'status() beside a filter with a clause',
@@ -682,6 +729,7 @@ function reached(history: History): string[] {
   ) {
     states.push(STATE.emptyStatus);
   }
+
   if (
     history.filters.some(
       (arg) =>
@@ -691,15 +739,19 @@ function reached(history: History): string[] {
   ) {
     states.push(STATE.forwards);
   }
+
   const literals = history.filters.flatMap((arg) =>
     'value' in arg ? [arg.value] : [],
   );
+
   if (literals.some((value) => /['\\]/.test(value))) {
     states.push(STATE.escapedLiteral);
   }
+
   if (literals.some((value) => /^[A-Z]+$/.test(value))) {
     states.push(STATE.plainLiteral);
   }
+
   if (
     history.filters.some(
       (arg) =>
@@ -708,19 +760,24 @@ function reached(history: History): string[] {
   ) {
     states.push(STATE.roundZero);
   }
+
   if (history.filters.some(isInvalid)) {
     states.push(STATE.invalid);
   }
+
   if (
     history.factQuery === null &&
     REPORTS_WITHOUT_GAMES_PLAYED.includes(history.reportType)
   ) {
     states.push(STATE.droppedFact);
   }
+
   const { sortExpr, aggregate, start, limit } = history.request;
+
   if (sortExpr?.length === 0) {
     states.push(STATE.emptySort);
   }
+
   if (
     sortExpr?.length &&
     aggregate !== null &&
@@ -729,6 +786,7 @@ function reached(history: History): string[] {
   ) {
     states.push(STATE.customRequest);
   }
+
   return states;
 }
 
