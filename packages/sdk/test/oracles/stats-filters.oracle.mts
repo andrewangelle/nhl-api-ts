@@ -1,9 +1,9 @@
 /*
 This oracle owns: 
-The promise that the stats filters become the `cayenneExp` the caller meant: 
-the query `buildQuery(filters)` returns, 
-its validation result, 
-and what `skaterStatsWithQueryContext` sends. 
+  The promise that the stats filters become the `cayenneExp` the caller meant: 
+  the query `buildQuery(filters)` returns, 
+  its validation result, 
+  and what `skaterStatsWithQueryContext` sends. 
 
 It owns
 `src/api/query/filters.mts`, 
@@ -117,7 +117,23 @@ import {
   toQuery,
 } from '#src/index.mjs';
 
-// ------- histories -------------------------------------------
+/**
+ * -------------- HISTORIES: The inputs --------------
+ *
+ * This section defines what one test case is, and fast-check generates random ones.
+ *
+ * A History holds:
+ *   filters: up to 5 FilterArgs. These are plain data versions of each filter.* call, like { kind: 'draft', year, round }.
+ *   reportType: one of SKATER_REPORT_TYPES.
+ *   factQuery: null, which means use the default, or an explicit fact filter.
+ *   request: the options for skaterStatsWithQueryContext (sortExpr, aggregate, start, limit). Here null means the option is left out.
+ *
+ * The generators choose values that are likely to find bugs:
+ *   idArb: numbers and also canonical digit strings, because Id is string | number.
+ *   stringValueArb: quotes, backslashes, "O'Neil", '', and random binary strings.
+ *   decisions: invalid ones such as 'X', 'w' and ''.
+ *   positions: written both as PositionTypes keys and as raw codes like 'F'.
+ */
 
 /** A position as a caller writes it: a `PositionTypes` member, or its code. */
 type PositionArg = keyof typeof PositionTypes | 'F' | 'C' | 'L' | 'R' | 'D';
@@ -241,7 +257,19 @@ const historyArb: fc.Arbitrary<History> = fc.record({
   }),
 });
 
-// ------- model ---------------------------------
+/**
+ * -------------- MODEL: what should happen --------------
+ *
+ * model(history) computes the Expected result without calling any SDK code.
+ *
+ * It is an independent restatement of the spec:
+ *   clauseOf: the recipe's filter table written out by hand. Examples: forwards become (positionCode='L' or positionCode='R' or positionCode='C'), Hall of Fame wins over active, status() with no options gives [] (no clause), and a draft round of 0 is still sent.
+ *   Pieces: each clause is split into { text } pieces and { literal } pieces. A text piece must match exactly. A literal piece only has to decode to the right string. This keeps the oracle independent of the exact escaping that production uses.
+ *   perFilter: what each filter's own toQuery should return.
+ *   clauses: the valid, non-empty clauses in order.
+ *   errors: one DECISION_ERROR per invalid decision.
+ *   request: the expected path and query params, with all the defaults filled in. factCayenneExp is '' for shootout/penaltyShots when the default is used. When sort is null, the report's default sort is expected. cayenneExp is null here because check compares it against the observed context.query.
+ */
 
 /** A piece of an expected clause: exact text, or a value owed as a literal. */
 type Piece = { text: string } | { literal: string };
@@ -369,7 +397,20 @@ function model(history: History): Expected {
   };
 }
 
-// ------- driver ----------------------------------------------------------
+/**
+ * -------------- DRIVER: what actually happens --------------
+ *
+ * driver runs the real public API and calls observe(checkpoint, value) at each step:
+ *
+ * 1. clauses: toQuery for each filter built with toFilter, which calls the real filter.* helpers.
+ * 2. passed: the filter objects that were passed to buildQuery.
+ * 3. context: the query, errors, isValidQuery, filters and factQuery from buildQuery.
+ * 4. defaultSort: the result of defaultSortForReport(reportType). Check uses this as the expected sort, so the oracle doesn't keep its own copy of the sort table.
+ * 5. sent: the request count, path and search params. They come from a stub fetch that records the URL and always returns the fixed PAGE.
+ * 6. returned: what skaterStatsWithQueryContext returned.
+ *
+ * If anything throws, the error is recorded as an error observation instead of crashing the test.
+ */
 
 function toFilter(arg: FilterArg): Filter {
   switch (arg.kind) {
@@ -480,8 +521,21 @@ async function driver(
   }
 }
 
-// ------- check ------------------------------------------------------------
-
+/**
+ * -------------- CHECK: comparing the two --------------
+ *
+ * This section holds the comparison functions. Each one reports only mismatches for its own law:
+ *   readLiteral: decodes one single-quoted Cayenne literal using the Cayenne 4 grammar, including octal escapes and \n, \' and similar. It deliberately does not reuse the SDK's cayenneString, so a bug in that function can't hide itself.
+ *   firstMismatch: walks the query from left to right against the expected pieces and labels the first problem with a law:
+ *     - a missing or extra " and ", or leftover text at the end → A1 chain
+ *     - a text piece that doesn't match → A2 table
+ *     - a literal that doesn't decode to its value → A3 literal
+ *   queryCheck(law): first checks each filter's own toQuery clause, then the joined context.query, and fails only on mismatches with the law it was given. A1, A2 and A3 all use this one function.
+ *   validationCheck (A4): the errors must match the expected list, and valid must be true exactly when there are no errors.
+ *   sentCheck (A5): exactly one request, the right path, the right params, and the response body returned unchanged.
+ *   The A6 (echo) check is written inline in its property.
+ *
+ */
 const LAW = {
   chain: 'A1 filters are joined with and',
   table: 'A2 each filter means what the table says',
@@ -709,8 +763,16 @@ function sentCheck(
   );
 }
 
-// ------- reach ---------------------------------------------------------
-
+/**
+ * -------------- REACH: makes sure the hard cases get tested  --------------
+ *
+ * Random generation can miss rare cases, so this section tracks them and forces them when needed:
+ *   STATE: nine edge cases the run must hit, such as an empty status() next to a real clause, the forwards group next to another filter, an escaped literal, draft round 0, an invalid decision, the dropped default fact, an empty sortExpr, and a fully custom request.
+ *   reached(history): lists the states a given history hits, so the framework can report coverage.
+ *   constructed: hand-built histories that are guaranteed to hit each state. Several of them reuse the first two random filters (keep) so the forced case still has some random context around it.
+ *   histories: the config passed to each property: the generator, 100 runs, the fixed seed 20261205, the required states and the constructed cases.
+ *   withQuery: a helper the calibrations use to edit the observed query.
+ */
 const STATE = {
   emptyStatus: 'status() beside a filter with a clause',
   forwards: 'forwards group beside another filter',
@@ -919,8 +981,47 @@ function withQuery(
   );
 }
 
-// ------- properties -------------------------------------------------------
+//
 
+/**
+ * -------------- PROPERTIES: One oracle property per law --------------
+ *
+ * All six properties share the same histories, model, driver and reach. Each one has:
+ *  its own law statement
+ *  an authority: the doc, JSDoc or dated decision the law comes from
+ *  limits: what the property deliberately doesn't cover
+ *  owns: the source files it covers, which pnpm oracle-gaps mutates
+ *  its own check
+ *  a calibration
+ *
+ * A calibration takes a constructed history, deliberately corrupts its trace, and confirms that the check fails with the right law.
+ *
+ * Examples are
+ *   a trailing " and ",
+ *   removing the L from the forwards group,
+ *   a literal with no closing quote,
+ *   an invalid query reported as valid,
+ *   sending the default fact for shootout,
+ *   and dropping the filters from the context.
+ *
+ * This shows each check can actually detect the bug it is meant to catch.
+ * 
+  ┌──────────────────────────┬─────┬────────────────────────────────┐
+  │         Property         │ Law │  Calibration (deliberate bug)  │
+  ├──────────────────────────┼─────┼────────────────────────────────┤
+  │ stats-filters-chain      │ A1  │ trailing " and "               │
+  ├──────────────────────────┼─────┼────────────────────────────────┤
+  │ stats-filters-table      │ A2  │ forwards without L             │
+  ├──────────────────────────┼─────┼────────────────────────────────┤
+  │ stats-filters-literal    │ A3  │ unclosed quote                 │
+  ├──────────────────────────┼─────┼────────────────────────────────┤
+  │ stats-filters-validation │ A4  │ invalid query reported valid   │
+  ├──────────────────────────┼─────┼────────────────────────────────┤
+  │ stats-filters-sent       │ A5  │ default fact sent for shootout │
+  ├──────────────────────────┼─────┼────────────────────────────────┤
+  │ stats-filters-echo       │ A6  │ context.filters emptied        │
+  └──────────────────────────┴─────┴────────────────────────────────┘
+ */
 oracleProperty({
   id: 'stats-filters-chain',
   law: {
