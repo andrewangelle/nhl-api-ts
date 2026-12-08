@@ -100,7 +100,13 @@
   ".shotSpeedDetails[].topShotSpeed.overlay.player.firstName": "object",
   ".shotSpeedDetails[].topShotSpeed.overlay.player.firstName.default": "string",
   ".shotSpeedDetails[].topShotSpeed.overlay.player.lastName": "object",
+  ".shotSpeedDetails[].topShotSpeed.overlay.player.lastName.cs": "string?",
+  ".shotSpeedDetails[].topShotSpeed.overlay.player.lastName.de": "string?",
   ".shotSpeedDetails[].topShotSpeed.overlay.player.lastName.default": "string",
+  ".shotSpeedDetails[].topShotSpeed.overlay.player.lastName.es": "string?",
+  ".shotSpeedDetails[].topShotSpeed.overlay.player.lastName.fi": "string?",
+  ".shotSpeedDetails[].topShotSpeed.overlay.player.lastName.sk": "string?",
+  ".shotSpeedDetails[].topShotSpeed.overlay.player.lastName.sv": "string?",
   ".shotSpeedDetails[].topShotSpeed.overlay.timeInPeriod": "string",
   ".shotSpeedDetails[].topShotSpeed.rank": "integer"
 }
