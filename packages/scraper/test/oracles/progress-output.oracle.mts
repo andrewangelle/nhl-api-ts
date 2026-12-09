@@ -83,7 +83,22 @@ import {
 import fc from 'fast-check';
 import { nhlApi, playByPlay } from '../api.mts';
 
-// ---------------------------------------------------------------- histories
+/**
+ * -------------- HISTORIES: The inputs --------------
+ *
+ * This section defines what one test case is, and fast-check generates random ones.
+ *
+ * A History holds:
+ *   seasons: up to 3 Seasons with distinct start years (2015, 2016 or 2017), each 1 to 120 games. Each game is an Outcome: cached, fetched, notFound or notFinal.
+ *   isTTY: whether the logger is a TTY.
+ *   stepMs: 1 to 5000, the milliseconds the clock moves with each request.
+ *
+ * The generators choose values that are likely to find bugs:
+ *   games: up to 120 per season, so a piped season can cross 100 and also end between hundreds.
+ *   outcomeArb: fetched (weighted triple), cached, notFound and notFinal, so cached games can come before the first fetch and failures can come before it too.
+ *   gameIdOf: game i of a season is year·10⁶ + 20001 + i.
+ *   ordered: the seasons in the order the run takes them, by start year.
+ */
 
 /** How one game goes in the run: cached before it, fetched, a 404, or not final. */
 type Outcome = 'cached' | 'fetched' | 'notFound' | 'notFinal';
@@ -131,7 +146,19 @@ function ordered(history: History) {
   return [...history.seasons].sort((first, second) => first.year - second.year);
 }
 
-// ------------------------------------------------------------------- model
+/**
+ * -------------- MODEL: what should happen --------------
+ *
+ * model(history) writes the whole transcript the run owes, as Entries (stream, kind, text), without running the scraper.
+ *
+ * It is an independent restatement of the README's Output section:
+ *   clock: milliseconds since the run started. It moves by stepMs only on a request, so a cached game takes no time.
+ *   line: a stdout or stderr line. On a TTY, a CLEAR write comes before it.
+ *   progress(processed): the [i/n] label, processed/total, the floored percent, the rate since the first fetched game, the ETA (-- before that game) and the failures so far. On a TTY every state is one write of CLEAR + text. Piped, it is a stdout line only at multiples of 100 and at the season's total.
+ *   rateDecided: false in a season where a failed request came before the first fetched game. Check doesn't compare the rate or ETA there.
+ *   Per season: progress at 0, a stderr line for each failed game, progress after each game, then the done: line. After the last season: the finished line, and the games failed line when the run had failures.
+ *   duration: D5's format written out by hand. It is also the formatDuration property's model.
+ */
 
 type Stream = 'out' | 'err' | 'write';
 type Kind =
@@ -257,7 +284,22 @@ function model(history: History): Entry[] {
   return entries;
 }
 
-// ------------------------------------------------------------------ driver
+/**
+ * -------------- DRIVER: what actually happens --------------
+ *
+ * driver runs pbp scrapeGames twice over one temporary outDir, deleted at the end:
+ *
+ * 1. A silent first run (the silent logger, every game answering) caches the games planned as cached.
+ * 2. The observed run scrapes every game with one worker, requestDelayMs 0, and a logger that records each write, log (stdout) and warn (stderr), in order, with the outDir replaced by <outDir>.
+ *
+ * The observed run gets:
+ *   fakeFetch: the repo's fake NHL API. It answers a 404 for notFound, a LIVE game for notFinal and the game otherwise, and moves the clock by stepMs on each request.
+ *   now: the clock, starting at START. sleep returns at once.
+ *
+ * It calls observe('transcript', value) once with the whole transcript.
+ *
+ * If anything throws, the error is recorded as the transcript instead of crashing the test.
+ */
 
 const START = Date.parse('2026-11-29T12:00:00Z');
 
@@ -296,6 +338,7 @@ async function driver(
   observe: (checkpoint: string, value: unknown) => void,
 ): Promise<void> {
   const outDir = await mkdtemp(join(tmpdir(), 'progress-output-oracle-'));
+
   try {
     const outcomes = new Map<number, Outcome>();
     for (const season of history.seasons) {
@@ -303,8 +346,10 @@ async function driver(
         outcomes.set(gameIdOf(season.year, index), outcome);
       }
     }
+
     const ids = [...outcomes.keys()];
     const cached = ids.filter((gameId) => outcomes.get(gameId) === 'cached');
+
     if (cached.length > 0) {
       await createScraperWithDeps(
         { outDir, format: 'json', requestDelayMs: 0, logger: silent },
@@ -323,7 +368,11 @@ async function driver(
 
     let clock = START;
     const transcript: { stream: Stream; text: string }[] = [];
-    const normalize = (text: string) => text.replaceAll(outDir, '<outDir>');
+
+    function normalize(text: string) {
+      return text.replaceAll(outDir, '<outDir>');
+    }
+
     const logger: ScraperLogger = {
       isTTY: history.isTTY,
       write: (text) =>
@@ -331,6 +380,7 @@ async function driver(
       log: (text) => transcript.push({ stream: 'out', text: normalize(text) }),
       warn: (text) => transcript.push({ stream: 'err', text: normalize(text) }),
     };
+
     const scraper = createScraperWithDeps(
       {
         outDir,
@@ -352,7 +402,9 @@ async function driver(
         now: () => clock,
       },
     );
+
     await scraper.pbp.scrapeGames({ gameIds: ids });
+
     observe('transcript', transcript);
   } catch (error) {
     observe('transcript', {
@@ -363,7 +415,20 @@ async function driver(
   }
 }
 
-// ------------------------------------------------------------------- check
+/**
+ * -------------- CHECK: comparing the two --------------
+ *
+ * This section holds the comparison functions. Each one reports only mismatches for its own law:
+ *   kindOf: tells a printed line's kind from its text: progress, gameFailed, done, finished, failuresWritten or clear.
+ *   comparable: blanks a game failure's message after "failed: ", and the rate and ETA where rateDecided is false.
+ *   withTranscript(law, judge): fails with the driver's error if it threw, otherwise runs judge on the transcript.
+ *   streamsCheck (D1): every printed line of a known kind is on the stream the model puts that kind on.
+ *   cadenceCheck (D2, piped runs only): no writes, and progress lines at exactly the processed counts the model owes.
+ *   contentCheck (D3): every line and status but the clears, in order, has the model's text.
+ *   ttyCheck (D4, TTY runs only): the order of clears, status lines, stdout lines and stderr lines matches the model's.
+ *   The D5 (formatDuration) check is written inline in its property.
+ *
+ */
 
 const LAW = {
   streams: 'D1 progress on stdout, failures on stderr',
@@ -382,29 +447,40 @@ function transcriptOf(trace: ReadonlyArray<Observation>) {
 
 /** The kind of a printed line, read from its text. */
 function kindOf(text: string): Kind | undefined {
-  if (text === CLEAR) {
-    return 'clear';
+  switch (true) {
+    case text === CLEAR: {
+      return 'clear';
+    }
+
+    case /^\[\d+\/\d+\] \d{8} {2}game \d+ failed: /.test(text): {
+      return 'gameFailed';
+    }
+
+    case /^\[\d+\/\d+\] \d{8} {2}done: /.test(text): {
+      return 'done';
+    }
+
+    case /^finished \d+ season\(s\) in /.test(text): {
+      return 'finished';
+    }
+
+    case /^\d+ games failed, see /.test(text): {
+      return 'failuresWritten';
+    }
+
+    case /\d+\/\d+ \(\d+%\) {2}/.test(text): {
+      return 'progress';
+    }
+
+    default: {
+      return undefined;
+    }
   }
-  if (/^\[\d+\/\d+\] \d{8} {2}game \d+ failed: /.test(text)) {
-    return 'gameFailed';
-  }
-  if (/^\[\d+\/\d+\] \d{8} {2}done: /.test(text)) {
-    return 'done';
-  }
-  if (/^finished \d+ season\(s\) in /.test(text)) {
-    return 'finished';
-  }
-  if (/^\d+ games failed, see /.test(text)) {
-    return 'failuresWritten';
-  }
-  if (/\d+\/\d+ \(\d+%\) {2}/.test(text)) {
-    return 'progress';
-  }
-  return undefined;
 }
 
 // A game failure's message, and an undecided rate and ETA, are not compared.
 const RATE = /\d+\.\d games\/s {2}ETA (?:--|\d+[smh](?: \d+[sm])?)/;
+
 function comparable(
   entry: { kind?: Kind; text: string },
   rateDecided: boolean,
@@ -412,6 +488,7 @@ function comparable(
   if (entry.kind === 'gameFailed') {
     return entry.text.replace(/failed: .*$/s, 'failed: ');
   }
+
   return rateDecided ? entry.text : entry.text.replace(RATE, '<rate>');
 }
 
@@ -426,9 +503,11 @@ function withTranscript(
     expected: Entry[],
   ): Verdict => {
     const seen = transcriptOf(trace);
+
     if (!Array.isArray(seen)) {
       return differs('transcript', law, seen, 'a transcript') ?? pass;
     }
+
     return judge(seen, expected, history);
   };
 }
@@ -439,6 +518,7 @@ const streamsCheck = withTranscript(LAW.streams, (seen, expected) => {
       .filter((entry) => entry.stream !== 'write')
       .map((entry) => [entry.kind, entry.stream]),
   );
+
   const wrong = seen
     .filter((entry) => entry.stream !== 'write')
     .map((entry) => ({ ...entry, kind: kindOf(entry.text) }))
@@ -448,6 +528,7 @@ const streamsCheck = withTranscript(LAW.streams, (seen, expected) => {
         streamOf.has(entry.kind) &&
         streamOf.get(entry.kind) !== entry.stream,
     );
+
   return differs('transcript', LAW.streams, wrong, []) ?? pass;
 });
 
@@ -455,6 +536,7 @@ const cadenceCheck = withTranscript(LAW.cadence, (seen, expected, history) => {
   if (history.isTTY) {
     return pass;
   }
+
   return (
     differs(
       'transcript',
@@ -500,20 +582,46 @@ const ttyCheck = withTranscript(LAW.tty, (seen, expected, history) => {
   if (!history.isTTY) {
     return pass;
   }
-  const shape = (entry: { stream: Stream; text: string }) =>
-    entry.stream !== 'write'
-      ? entry.stream
-      : entry.text === CLEAR
-        ? 'clear'
-        : entry.text.startsWith(CLEAR)
-          ? 'status'
-          : 'other write';
+
+  function shape(entry: { stream: Stream; text: string }) {
+    if (entry.stream !== 'write') {
+      return entry.stream;
+    }
+
+    if (entry.text === CLEAR) {
+      return 'clear';
+    }
+
+    if (entry.text.startsWith(CLEAR)) {
+      return 'status';
+    }
+
+    return 'other write';
+  }
+
   return (
     differs('transcript', LAW.tty, seen.map(shape), expected.map(shape)) ?? pass
   );
 });
 
-// ------------------------------------------------------------------- reach
+/**
+ * -------------- REACH: makes sure the hard cases get tested  --------------
+ *
+ * Random generation can miss rare cases, so this section tracks them and forces them when needed:
+ *   STATE: seven cases the run must hit, such as
+ *      a piped progress line at a hundred,
+ *      a piped season that ends between hundreds,
+ *      a TTY run with a failure,
+ *      cached games before the first fetch,
+ *      a run with failures,
+ *      a run with no games,
+ *      and several seasons.
+ *   MEASURED: a failed request before the first fetched game. It is reported but not required, since it marks where the rate goes unchecked.
+ *   reached(history): lists the states a given history hits, so the framework can report coverage.
+ *   constructed: four hand-built histories: piped 105 games with a 404 then a 3-game season, a TTY run with one game not final, a resume over three cached games, and no games. Each keeps the base's stepMs.
+ *   histories: the config passed to each transcript property: the generator, 25 runs, the fixed seed 20261205, the required and measured states, the constructed cases and 1 base.
+ *   editTranscript, PIPED, TTY: helpers the calibrations use to edit the transcript of a constructed history.
+ */
 
 const STATE = {
   hundred: 'a piped progress line at a hundred',
@@ -531,22 +639,29 @@ const MEASURED = {
 
 function reached(history: History, _trace: unknown, expected: Entry[]) {
   const states = new Set<string>();
+
   const piped = expected.filter(
     (entry) => entry.kind === 'progress' && entry.stream === 'out',
   );
+
   if (piped.some((entry) => (entry.processed ?? 0) % 100 === 0)) {
     states.add(STATE.hundred);
   }
+
   if (piped.some((entry) => (entry.processed ?? 0) % 100 !== 0)) {
     states.add(STATE.seasonEnd);
   }
+
   const failures = expected.some((entry) => entry.kind === 'failuresWritten');
+
   if (history.isTTY && failures) {
     states.add(STATE.tty);
   }
+
   if (failures) {
     states.add(STATE.failuresWritten);
   }
+
   if (
     history.seasons.some((season) => {
       const first = season.games.findIndex((outcome) => outcome !== 'cached');
@@ -555,15 +670,19 @@ function reached(history: History, _trace: unknown, expected: Entry[]) {
   ) {
     states.add(STATE.resume);
   }
+
   if (history.seasons.length === 0) {
     states.add(STATE.noSeasons);
   }
+
   if (history.seasons.length > 1) {
     states.add(STATE.seasons);
   }
+
   if (expected.some((entry) => entry.rateDecided === false)) {
     states.add(MEASURED.undecidedRate);
   }
+
   return [...states];
 }
 
@@ -647,8 +766,44 @@ function editTranscript(
 const PIPED = { constructed: 'piped, 105 games, then a short season' };
 const TTY = { constructed: 'TTY, one game not final' };
 
-// -------------------------------------------------------------- properties
-
+/**
+ * -------------- PROPERTIES: One oracle property per law --------------
+ *
+ * The four transcript properties (D1 to D4) share the same histories, model, driver and reach. Each one has:
+ *  its own law statement
+ *  an authority: the README section, JSDoc or dated decision the law comes from
+ *  limits: what the property deliberately doesn't cover
+ *  owns: the source files it covers, which pnpm oracle-gaps mutates
+ *  its own check
+ *  a calibration
+ *
+ * The fifth, progress-output-format-duration (D5), stands alone under the formatDuration marker. Its history is a number of seconds (boundaries like 59.5 and 3599.5, random doubles and integers, 200 runs), its model is duration, its driver calls formatDuration, and it has its own two states.
+ *
+ * A calibration takes a constructed history, deliberately corrupts its trace, and confirms that the check fails with the right law.
+ *
+ * Examples are
+ *   the games failed line moved to stdout,
+ *   the 105/105 line removed,
+ *   a cached game counted in the done: line,
+ *   the clear before the last line removed,
+ *   and seconds kept beside hours (1h 1m 0s).
+ *
+ * This shows each check can actually detect the bug it is meant to catch.
+ *
+  ┌─────────────────────────────────┬─────┬────────────────────────────────┐
+  │             Property            │ Law │  Calibration (deliberate bug)  │
+  ├─────────────────────────────────┼─────┼────────────────────────────────┤
+  │ progress-output-streams         │ D1  │ games failed line on stdout    │
+  ├─────────────────────────────────┼─────┼────────────────────────────────┤
+  │ progress-output-cadence         │ D2  │ 105/105 line missing           │
+  ├─────────────────────────────────┼─────┼────────────────────────────────┤
+  │ progress-output-content         │ D3  │ cached count off by one        │
+  ├─────────────────────────────────┼─────┼────────────────────────────────┤
+  │ progress-output-tty             │ D4  │ clear before last line removed │
+  ├─────────────────────────────────┼─────┼────────────────────────────────┤
+  │ progress-output-format-duration │ D5  │ seconds kept beside hours      │
+  └─────────────────────────────────┴─────┴────────────────────────────────┘
+ */
 oracleProperty({
   id: 'progress-output-streams',
   law: {
@@ -709,10 +864,11 @@ oracleProperty({
       name: 'the season-end line missing',
       law: LAW.cadence,
       history: PIPED,
-      corrupt: (trace) =>
-        editTranscript(trace, (seen) =>
+      corrupt(trace) {
+        return editTranscript(trace, (seen) =>
           seen.filter((entry) => !entry.text.includes('105/105')),
-        ),
+        );
+      },
     },
   ],
 });

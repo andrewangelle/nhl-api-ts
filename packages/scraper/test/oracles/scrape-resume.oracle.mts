@@ -1,9 +1,11 @@
 /*
-This oracle owns the scraper's resume promise over a sequence of runs: which
-games a run requests, which per-game files exist after it, the failures file,
-and the result it returns. It drives `scrapeGames` and `retryFailures` on
-both sources, and owns `src/run.mts#runGames`, the failure merge in
-`src/storage.mts`, and the two sources (their names pick the failures file).
+This oracle owns the scraper's resume promise over a sequence of runs: 
+  which games a run requests, 
+  which per-game files exist after it, 
+  the failures file, and the result it returns. 
+  
+It drives `scrapeGames` and `retryFailures` on both sources, and owns `src/run.mts#runGames`, 
+the failure merge in `src/storage.mts`, and the two sources (their names pick the failures file).
 
 ```ts
 await scraper.pbp.scrapeGames({ gameIds: [a, b] }) // → b fails: pbp-failures.json lists b, only a on disk
@@ -24,23 +26,35 @@ validated. The record is each game's latest outcome: a run replaces the
 outcome of every game it processed, and the failures file lists the games
 whose latest outcome is a failure.
 
-The laws, from packages/scraper/README.md. B1, skip: for every run, a listed
+The laws, from packages/scraper/README.md. 
+
+B1, skip: for every run, a listed
 game whose file exists in the run's format gets no request, and every other
 listed game is requested ("A game whose file exists is skipped with no
-request ... The skip check is per format"). B2, the cache: after every run,
+request ... The skip check is per format"). 
+
+B2, the cache: after every run,
 the per-game files are exactly the games fetched and validated in that
 format at least once; a game that keeps failing, with a 404, a 400, a 5xx on
 all six tries, or data that is not final, is never written ("there are never
 partial files"; the pbp source does not cache a game that is not final, and
-the shifts source does not cache an empty shift list). B3, the record: after
+the shifts source does not cache an empty shift list). 
+
+B3, the record: after
 every run, `<source>-failures.json` lists each game whose latest outcome
 failed, once, sorted by id, each entry with a non-empty `error` message
 (the README's `[{ gameId, error }]`); it is deleted when empty, and
-`failuresPath` is set exactly when it exists. B4, the result: `result.failures` is this run's
+`failuresPath` is set exactly when it exists. 
+
+B4, the result: `result.failures` is this run's
 failures, and each season's `total` is that season's distinct ids, split
-into `fetched`, `skipped` and `failed`. B5, retry: `retryFailures()`
+into `fetched`, `skipped` and `failed`. 
+
+B5, retry: `retryFailures()`
 processes exactly the recorded games, in the client's current format, and
-makes no request when none are recorded. B6, the throttle: in every run,
+makes no request when none are recorded. 
+
+B6, the throttle: in every run,
 each fetched game is followed by one `requestDelayMs` pause, and a skipped
 or failed game by none (`ScraperOptions.requestDelayMs`: "Pause after each
 fetched game, per worker").
@@ -77,7 +91,25 @@ import {
 import fc from 'fast-check';
 import { nhlApi, playByPlay, shifts } from '../api.mts';
 
-// ---------------------------------------------------------------- histories
+/**
+ * -------------- HISTORIES: The inputs --------------
+ *
+ * This section defines what one test case is, and fast-check generates random ones.
+ *
+ * A History holds:
+ *   source: pbp or shiftChartData, the source every run drives.
+ *   runs: 1 to 5 Runs over one outDir. Each Run has
+ *     call: scrapeGames or retryFailures. retryFailures ignores gameIds.
+ *     gameIds: up to 6 ids from POOL, duplicates allowed.
+ *     format: json, json.gz or csv.
+ *     concurrency: 1 to 3 workers.
+ *     outcomes: how the fake API answers each POOL game in this run.
+ *
+ * The generators choose values that are likely to find bugs:
+ *   POOL: five games over two seasons, one of them a playoff game, so runs list the same ids again and a run spans seasons.
+ *   outcomeArb: ok (weighted double), okOnRetry, notFinal, notFound, badRequest and serverError.
+ *   format: drawn per run, so a game cached in one format is listed again in another.
+ */
 
 /** Two regular-season games and a playoff game in 2015-16, two in 2016-17. */
 const POOL = [
@@ -135,8 +167,21 @@ const historyArb: fc.Arbitrary<History> = fc.record({
   runs: fc.array(runArb, { minLength: 1, maxLength: 5 }),
 });
 
-// ------------------------------------------------------------------- model
-
+/**
+ * -------------- MODEL: what should happen --------------
+ *
+ * model(history) steps the cache and the record once per run and returns one RunExpected per run, without running the scraper.
+ *
+ * It is an independent restatement of the README:
+ *   cache: the season/game.ext files on disk. A listed game whose file is cached is skipped; a game that answers (ok or okOnRetry) is added.
+ *   record: the games whose latest outcome failed. A failed game is added, a fetched or skipped game is removed, and a game the run doesn't list keeps its entry.
+ *   retried: for retryFailures, the recorded games before the run. They are the run's listed games.
+ *   requested, failures: sorted, because the worker pool's order isn't owed.
+ *   files, failuresFile, errorsGiven, failuresPath: the cache and record after the run. No failures file when the record is empty.
+ *   pauses: one per fetched game (B6).
+ *   seasons: total, fetched, skipped and failed per season, over the distinct listed ids.
+ *   seasonOf, fileOf, EXTENSION: the README's storage layout written out by hand.
+ */
 interface SeasonCounts {
   season: number;
   total: number;
@@ -183,7 +228,9 @@ function succeeds(outcome: Outcome) {
   return outcome === 'ok' || outcome === 'okOnRetry';
 }
 
-const byNumber = (first: number, second: number) => first - second;
+function byNumber(first: number, second: number) {
+  return first - second;
+}
 
 function model(history: History): RunExpected[] {
   // The cache: files on disk. The record: games whose latest outcome failed.
@@ -259,8 +306,23 @@ function model(history: History): RunExpected[] {
   });
 }
 
-// ------------------------------------------------------------------ driver
-
+/**
+ * -------------- DRIVER: what actually happens --------------
+ *
+ * driver runs every Run in a fresh scraper (createScraperWithDeps) over one temporary outDir, deleted at the end. Each scraper gets:
+ *   fakeFetch: the repo's fake NHL API, answering each game by its outcome in this run: a 503 then the game for okOnRetry, a LIVE game or an empty shift list for notFinal, and a 404, 400 or 500 for the rest. It records each game requested.
+ *   sleep: records its delays instead of waiting. REQUEST_DELAY (1234 ms) equals no retry backoff, so pauses count only the throttle.
+ *   now: always 0, and no logger.
+ *
+ * After each run it calls observe(`run ${index}`, value) with:
+ * 1. requested: the games the fetch stub saw.
+ * 2. files: the files under the source's directory (pbp/ or shifts/).
+ * 3. failuresFile, errorsGiven: read from pbp-failures.json or shifts-failures.json, null when it's missing.
+ * 4. pauses: the sleeps equal to REQUEST_DELAY.
+ * 5. failuresPath, failures, seasons: from the returned result.
+ *
+ * If a run throws, the error is recorded as that run's observation and later runs are not driven.
+ */
 const SOURCE_DIR = { pbp: 'pbp', shiftChartData: 'shifts' } as const;
 const FAILURES_FILE = {
   pbp: 'pbp-failures.json',
@@ -302,14 +364,17 @@ const REQUEST_DELAY = 1234;
 /** A fetch over the fake NHL API that answers each game by its outcome. */
 function fakeFetch(run: Run, requested: Set<number>): typeof fetch {
   const attempts = new Map<number, number>();
+
   function answer<Payload>(
     gameId: number,
     payload: Payload,
     notFinal: Payload,
   ) {
     requested.add(gameId);
+
     const attempt = (attempts.get(gameId) ?? 0) + 1;
     attempts.set(gameId, attempt);
+
     switch (run.outcomes[POOL.indexOf(gameId as GameId)]) {
       case 'ok':
         return payload;
@@ -325,6 +390,7 @@ function fakeFetch(run: Run, requested: Set<number>): typeof fetch {
         return { status: 500 };
     }
   }
+
   const responder = nhlApi({
     pbp: (gameId) =>
       answer(
@@ -335,6 +401,7 @@ function fakeFetch(run: Run, requested: Set<number>): typeof fetch {
     shiftChart: (gameId) =>
       answer(gameId, shifts(gameId), shifts(gameId, { data: [] })),
   });
+
   return (async (url: string) => {
     const { status = 200, body = {} } = responder(String(url));
     return new Response(JSON.stringify(body), {
@@ -370,11 +437,13 @@ async function driver(
         },
       );
       const source = scraper[history.source];
+
       try {
         const result =
           run.call === 'retryFailures'
             ? await source.retryFailures()
             : await source.scrapeGames({ gameIds: run.gameIds });
+
         observe(`run ${index}`, {
           requested: [...requested].sort(byNumber),
           files: await listFiles(join(outDir, SOURCE_DIR[history.source])),
@@ -408,8 +477,22 @@ async function driver(
   }
 }
 
-// ------------------------------------------------------------------- check
-
+/**
+ * -------------- CHECK: comparing the two --------------
+ *
+ * This section holds the comparison. Each law compares only its own fields:
+ *   LAW: the six law names, B1 to B6.
+ *   checkFields(law, fields, applies): compares fields(observed) with fields(expected) run by run and fails on the first run that differs. A run that threw fails with its error. applies skips the runs a law says nothing about.
+ *
+ * Each property passes checkFields its own fields:
+ *   - requested → B1 skip
+ *   - files → B2 cache
+ *   - failuresFile, errorsGiven and failuresPath → B3 record
+ *   - failures and seasons → B4 result
+ *   - requested and the season totals, on retryFailures runs only → B5 retry
+ *   - pauses → B6 throttle
+ *
+ */
 const LAW = {
   skip: 'B1 cached games are not requested',
   cache: 'B2 only finished games reach disk',
@@ -454,7 +537,26 @@ function checkFields(
   };
 }
 
-// ------------------------------------------------------------------- reach
+/**
+ * -------------- REACH: makes sure the hard cases get tested  --------------
+ *
+ * Random generation can miss rare cases, so this section tracks them and forces them when needed:
+ *   STATE: nine cases the run must hit, such as
+ *      a cached game listed again,
+ *      a recorded failure kept by a run that doesn't list it,
+ *      a later success clearing a failure,
+ *      the failures file deleted,
+ *      retryFailures with nothing recorded,
+ *      a game answering on its second try,
+ *      a game cached in another format fetched again,
+ *      the same id twice in one call,
+ *      and several workers in a run with a failure.
+ *   reached(history): walks the runs with the model's expectations and lists the states a history hits.
+ *   constructed: one hand-built five-run history (fail, skip, retry, retry again, change format) that hits every state. It keeps only the base's source.
+ *   histories: the config passed to each property: the generator, 25 runs, the fixed seed 20261205, the required states, the constructed case and 2 bases.
+ *   outcomes, GAME_A, GAME_B, GAME_C: helpers for building the constructed history.
+ *   corruptRun, CYCLE: helpers the calibrations use to edit one run of the constructed history.
+ */
 
 const STATE = {
   skipped: 'a cached game is listed again',
@@ -472,16 +574,20 @@ function reached(history: History, _trace: unknown, expected: RunExpected[]) {
   const states = new Set<string>();
   const fetchedIn = new Map<number, Set<ScraperFormat>>();
   let before: RunExpected | undefined;
+
   for (const [index, run] of history.runs.entries()) {
     const owed = expected[index];
     const recordBefore = before?.failuresFile ?? [];
     const listed = owed.retried ?? run.gameIds;
+
     if (owed.seasons.some((season) => season.skipped > 0)) {
       states.add(STATE.skipped);
     }
+
     if (recordBefore.some((gameId) => !listed.includes(gameId as GameId))) {
       states.add(STATE.kept);
     }
+
     if (
       recordBefore.some(
         (gameId) =>
@@ -490,12 +596,15 @@ function reached(history: History, _trace: unknown, expected: RunExpected[]) {
     ) {
       states.add(STATE.cleared);
     }
+
     if (recordBefore.length > 0 && owed.failuresFile === null) {
       states.add(STATE.deleted);
     }
+
     if (run.call === 'retryFailures' && recordBefore.length === 0) {
       states.add(STATE.nothingRecorded);
     }
+
     if (
       owed.requested.some(
         (gameId) =>
@@ -504,30 +613,37 @@ function reached(history: History, _trace: unknown, expected: RunExpected[]) {
     ) {
       states.add(STATE.okOnRetry);
     }
+
     for (const gameId of owed.requested) {
       const formats = fetchedIn.get(gameId) ?? new Set();
+
       if (
         [...formats].some((format) => format !== run.format) &&
         !owed.failures.includes(gameId)
       ) {
         states.add(STATE.otherFormat);
       }
+
       if (!owed.failures.includes(gameId)) {
         formats.add(run.format);
         fetchedIn.set(gameId, formats);
       }
     }
+
     if (
       run.call === 'scrapeGames' &&
       new Set(run.gameIds).size < run.gameIds.length
     ) {
       states.add(STATE.duplicate);
     }
+
     if (run.concurrency > 1 && owed.failures.length > 0) {
       states.add(STATE.workers);
     }
+
     before = owed;
   }
+
   return [...states];
 }
 
@@ -616,8 +732,45 @@ function corruptRun(
 
 const CYCLE = { constructed: 'fail, skip, retry, retry again, change format' };
 
-// -------------------------------------------------------------- properties
-
+/**
+ * -------------- PROPERTIES: One oracle property per law --------------
+ *
+ * All six properties share the same histories, model, driver and reach. Each one has:
+ *  its own law statement
+ *  an authority: the README section, JSDoc or dated decision the law comes from
+ *  limits: what the property deliberately doesn't cover
+ *  owns: the source files it covers, which pnpm oracle-gaps mutates
+ *  its own check
+ *  a calibration
+ *
+ * A calibration takes the constructed history, deliberately corrupts one run's observation, and confirms that the check fails with the right law.
+ *
+ * Examples are
+ *   a cached game requested again,
+ *   a failed game written to disk,
+ *   the failures file kept after the last failure cleared,
+ *   a failed game counted as fetched,
+ *   a request when nothing is recorded,
+ *   and a pause after a failed game.
+ *
+ * This shows each check can actually detect the bug it is meant to catch.
+ *
+  ┌────────────────────────┬─────┬──────────────────────────────────────┐
+  │        Property        │ Law │     Calibration (deliberate bug)     │
+  ├────────────────────────┼─────┼──────────────────────────────────────┤
+  │ scrape-resume-skip     │ B1  │ cached game requested again          │
+  ├────────────────────────┼─────┼──────────────────────────────────────┤
+  │ scrape-resume-cache    │ B2  │ failed game written to disk          │
+  ├────────────────────────┼─────┼──────────────────────────────────────┤
+  │ scrape-resume-record   │ B3  │ file kept after last failure cleared │
+  ├────────────────────────┼─────┼──────────────────────────────────────┤
+  │ scrape-resume-result   │ B4  │ failed game counted as fetched       │
+  ├────────────────────────┼─────┼──────────────────────────────────────┤
+  │ scrape-resume-retry    │ B5  │ request with nothing recorded        │
+  ├────────────────────────┼─────┼──────────────────────────────────────┤
+  │ scrape-resume-throttle │ B6  │ pause after a failed game            │
+  └────────────────────────┴─────┴──────────────────────────────────────┘
+ */
 oracleProperty({
   id: 'scrape-resume-skip',
   law: {
