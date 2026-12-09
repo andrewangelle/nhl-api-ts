@@ -22,7 +22,9 @@ object is `{}`. The table puts the source's README columns first, in order,
 then every other path, sorted, and writes each cell as text, quoted the RFC
 4180 way, one LF per record.
 
-The laws, from packages/scraper/README.md, Formats. C1, it parses back: for
+The laws, from packages/scraper/README.md, Formats. 
+
+C1, it parses back: for
 every list of shift rows, parsing the file (RFC 4180 quoting, LF records)
 gives the header, the README's shift columns then every other path sorted
 (but a top-level `__proto__`, which is not written),
@@ -30,12 +32,16 @@ and for each row each path's value as text: a missing, `null` or
 `undefined` value is empty and an array is its JSON ("RFC 4180 with a header
 row. Nested fields become dot-path columns, arrays become JSON strings. The
 columns below are always written, in this order; any field the list doesn't
-know is appended, sorted"). C2, nothing is dropped: for every row whose keys
+know is appended, sorted"). 
+
+C2, nothing is dropped: for every row whose keys
 contain no `.`, every leaf path but a top-level `__proto__` has a column
 holding its value, and an empty object is written as `{}` ("so nothing is
 dropped"; decisions by Andrew Angelle, GitHub andrewangelle, 2026-12-05: an
 empty object is written as `{}`, and a top-level field named `__proto__` is
-not written). C3, plays carry their game: for every play-by-play payload, the file
+not written). 
+
+C3, plays carry their game: for every play-by-play payload, the file
 has one row per play, in the order the API sends them, and each row starts with the
 game columns `gameId, season, gameType, gameDate, awayTeamId,
 awayTeamAbbrev, homeTeamId, homeTeamAbbrev`, taken from the payload.
@@ -71,8 +77,22 @@ import {
 import fc from 'fast-check';
 import { nhlApi, playByPlay, shifts } from '../api.mts';
 
-// ---------------------------------------------------------------- histories
-
+/**
+ * -------------- HISTORIES: The inputs --------------
+ *
+ * This section defines what one test case is, and fast-check generates random ones.
+ *
+ * A History holds:
+ *   source: shifts or pbp.
+ *   rows: for shifts, 1 to 3 shift rows with up to 4 fields each. For pbp, up to 4 plays with up to 3 fields each. A row is a list of [key, Value] pairs with unique keys.
+ *
+ * A Value is an atom, an array of atoms, or an object, nested up to three keys deep.
+ *
+ * The generators choose values that are likely to find bugs:
+ *   atomArb: commas, quotes, an LF, a lone CR, a leading space, '', random binary strings, finite doubles, integers, booleans and null.
+ *   KEYS: the README's shift columns, Object.prototype names (constructor, toString, __proto__), and keys that need quoting in a header ('a b', 'q"k', 'k,1', 'é'). No key holds a '.'.
+ *   Objects: can be empty, so an empty object has to be written as {}.
+ */
 type Atom = string | number | boolean | null;
 type Value =
   | { kind: 'atom'; value: Atom }
@@ -161,7 +181,20 @@ const historyArb: fc.Arbitrary<History> = fc.oneof(
   }),
 );
 
-// ------------------------------------------------------------------- model
+/**
+ * -------------- MODEL: what should happen --------------
+ *
+ * model(history) flattens the rows itself and builds the Expected table, without calling src/csv.mts.
+ *
+ * It is an independent restatement of the README's Formats section:
+ *   SHIFT_COLUMNS, GAME_COLUMNS: the README's column lists written out by hand.
+ *   leaves: every leaf of a row as its dot path, its text, and whether it is an empty object.
+ *   textOf: null is '', an array is its JSON, an empty object is {}, and anything else is String(value).
+ *   written: the leaves without a top-level __proto__, which is not written.
+ *   header: for shifts, SHIFT_COLUMNS then every other path, sorted. For pbp, the sorted paths; C3 checks the game columns on its own.
+ *   rows: each row's path → text.
+ *   emptyObjectColumns, emptyCells: the columns and cells that come from empty objects. C2 owns them and C1 leaves them out.
+ */
 
 // packages/scraper/README.md, Shifts CSV.
 const SHIFT_COLUMNS = [
@@ -263,7 +296,18 @@ function model(history: History): Expected {
   };
 }
 
-// ------------------------------------------------------------------ driver
+/**
+ * -------------- DRIVER: what actually happens --------------
+ *
+ * driver serves the rows through the repo's fake NHL API and scrapes one game (GAME_ID) as csv into a temporary outDir, deleted at the end:
+ *
+ * 1. toObject and toData turn each row back into plain data. Object.fromEntries keeps a __proto__ key as an own field, as JSON.parse does.
+ * 2. For shifts, the rows are the shift chart's data. For pbp, they are the plays of the fixture game (PLAY_GAME), each with eventId set to its index.
+ * 3. The scraper runs with no logger, requestDelayMs 0 and a sleep that returns at once.
+ * 4. csv: observe('csv', value) with the run's failure messages and the text of the one .csv file under pbp/ or shifts/ (null when there is none).
+ *
+ * If anything throws, the error is recorded as an error observation instead of crashing the test.
+ */
 
 function toData(value: Value): unknown {
   switch (value.kind) {
@@ -334,7 +378,19 @@ async function driver(
   }
 }
 
-// ------------------------------------------------------------------- check
+/**
+ * -------------- CHECK: comparing the two --------------
+ *
+ * This section holds the comparison functions. Each one reports only mismatches for its own law:
+ *   parseCsv: its own RFC 4180 reader with LF records. It rejects a bare quote, a CR outside quotes and a missing final LF. It deliberately does not reuse src/csv.mts, so a bug there can't hide itself.
+ *   table, asRows: parse the observed text into a header and row objects, with each record's width.
+ *   own: a row's own field only, so a missing constructor or toString column reads as missing, not inherited.
+ *   parseCheck (C1): the header, every record's width and every cell match the model, with empty-object columns and cells left out on both sides.
+ *   droppedCheck (C2): every written leaf of every row has a cell holding its text, an empty object as {}.
+ *   gameCheck (C3): the first columns are GAME_COLUMNS, every row's game cells are the fixture game's, and the eventIds run 0, 1, 2, … so the plays keep their order.
+ *   Each check fails first if the file doesn't parse.
+ *
+ */
 
 const LAW = {
   parse: 'C1 it parses back',
@@ -549,7 +605,24 @@ function gameCheck(
   );
 }
 
-// ------------------------------------------------------------------- reach
+/**
+ * -------------- REACH: makes sure the hard cases get tested  --------------
+ *
+ * Random generation can miss rare cases, so this section tracks them and forces them when needed:
+ *   STATE: seven cases the run must hit, such as
+ *      a value that needs quoting,
+ *      an empty object,
+ *      an empty array,
+ *      a column named like an Object.prototype member, missing from a row,
+ *      a __proto__ key,
+ *      a column the README does not list,
+ *      and several plays.
+ *   reached(history): lists the states a given history hits, so the framework can report coverage.
+ *   constructed: five hand-built histories: quoted values and an unknown column, an empty object and an empty array, toString in one row only, a __proto__ field, and two plays. They ignore the base.
+ *   histories: the config passed to each property: the generator, 50 runs, the fixed seed 20261205, the required states, the constructed cases and 1 base.
+ *   atom: a helper for building the constructed histories.
+ *   editText: a helper the calibrations use to edit the observed file text.
+ */
 
 const STATE = {
   quoted: 'a value that needs quoting',
@@ -686,7 +759,38 @@ function editText(
   });
 }
 
-// -------------------------------------------------------------- properties
+/**
+ * -------------- PROPERTIES: One oracle property per law --------------
+ *
+ * All three properties share the same histories, model, driver and reach. Each one has:
+ *  its own law statement
+ *  an authority: the README section, test or dated decision the law comes from
+ *  limits: what the property deliberately doesn't cover
+ *  owns: the source files it covers, which pnpm oracle-gaps mutates
+ *  its own check
+ *  a calibration
+ *
+ * Each property judges one source and passes the other. C1 and C2 judge shift histories, because the README lists only the shift columns. C3 judges play-by-play histories.
+ *
+ * A calibration takes a constructed history, deliberately corrupts the file text, and confirms that the check fails with the right law.
+ *
+ * Examples are
+ *   a quoted "a,b" written bare,
+ *   an unknown column and its cell dropped,
+ *   and the plays written in reverse.
+ *
+ * This shows each check can actually detect the bug it is meant to catch.
+ *
+  ┌────────────────────┬─────┬──────────────────────────────┐
+  │      Property      │ Law │ Calibration (deliberate bug) │
+  ├────────────────────┼─────┼──────────────────────────────┤
+  │ csv-export-parse   │ C1  │ quoted value written bare    │
+  ├────────────────────┼─────┼──────────────────────────────┤
+  │ csv-export-dropped │ C2  │ unknown column dropped       │
+  ├────────────────────┼─────┼──────────────────────────────┤
+  │ csv-export-game    │ C3  │ plays written in reverse     │
+  └────────────────────┴─────┴──────────────────────────────┘
+ */
 
 oracleProperty({
   id: 'csv-export-parse',

@@ -767,7 +767,14 @@ function sentCheck(
  * -------------- REACH: makes sure the hard cases get tested  --------------
  *
  * Random generation can miss rare cases, so this section tracks them and forces them when needed:
- *   STATE: nine edge cases the run must hit, such as an empty status() next to a real clause, the forwards group next to another filter, an escaped literal, draft round 0, an invalid decision, the dropped default fact, an empty sortExpr, and a fully custom request.
+ *   STATE: nine edge cases the run must hit, such as
+ *      an empty status() next to a real clause,
+ *      the forwards group next to another filter,
+ *      an escaped literal, draft round 0,
+ *      an invalid decision,
+ *      the dropped default fact,
+ *      an empty sortExpr,
+ *      and a fully custom request.
  *   reached(history): lists the states a given history hits, so the framework can report coverage.
  *   constructed: hand-built histories that are guaranteed to hit each state. Several of them reuse the first two random filters (keep) so the forced case still has some random context around it.
  *   histories: the config passed to each property: the generator, 100 runs, the fixed seed 20261205, the required states and the constructed cases.
