@@ -1,5 +1,11 @@
 # @nhl-api-ts/sdk
 
+## 0.5.0
+
+### Minor Changes
+
+- [#29](https://github.com/andrewangelle/nhl-api-ts/pull/29) [`d5be4f6`](https://github.com/andrewangelle/nhl-api-ts/commit/d5be4f63e3be64bc3c9e0b3332b97df1a7e42d8c) Thanks [@andrewangelle](https://github.com/andrewangelle)! - Update the EDGE shot-speed `sortBy` buckets to the NHL's new names: `90-100`, `80-90` and `70-80` (were `90-99`, `80-89` and `70-79`, which now return 404). Applies to `edge.skaterShotSpeedTop10` and `edge.teamShotSpeedTop10`.
+
 ## 0.4.3
 
 ### Patch Changes
