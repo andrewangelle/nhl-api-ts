@@ -99,7 +99,7 @@ export type EdgeSkatingSpeedSortBy = OpenUnion<
   'max' | 'over-22' | '20-22' | '18-20'
 >;
 export type EdgeShotSpeedSortBy = OpenUnion<
-  'max' | 'over-100' | '90-99' | '80-89' | '70-79'
+  'max' | 'over-100' | '90-100' | '80-90' | '70-80'
 >;
 export type EdgeShotLocationSortBy = OpenUnion<
   'sog' | 'goals' | 'shooting-pctg'
@@ -586,7 +586,7 @@ export async function skaterZoneTimeTop10(
  * Get the NHL EDGE top 10 skaters by shot speed.
  *
  * @param params.positions 'all' (default), 'forwards' or 'defense'
- * @param params.sortBy 'max', 'over-100', '90-99', '80-89' or '70-79' (attempts in mph)
+ * @param params.sortBy 'max', 'over-100', '90-100', '80-90' or '70-80' (attempts in mph)
  * @example https://api-web.nhle.com/v1/edge/skater-shot-speed-top-10/all/max/20252026/2
  */
 export async function skaterShotSpeedTop10(
@@ -757,7 +757,7 @@ export async function teamZoneTimeTop10(
  * Get the NHL EDGE top 10 teams by shot speed.
  *
  * @param params.positions 'all' (default), 'forwards' or 'defense'
- * @param params.sortBy 'max', 'over-100', '90-99', '80-89' or '70-79' (attempts in mph)
+ * @param params.sortBy 'max', 'over-100', '90-100', '80-90' or '70-80' (attempts in mph)
  * @example https://api-web.nhle.com/v1/edge/team-shot-speed-top-10/all/max/20252026/2
  */
 export async function teamShotSpeedTop10(

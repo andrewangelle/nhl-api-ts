@@ -71,8 +71,8 @@ const top10Endpoints: [EdgeMethod, object, string, object, string][] = [
     'skaterShotSpeedTop10',
     { sortBy: 'max' },
     'edge/skater-shot-speed-top-10/all/max',
-    { positions: 'defense', sortBy: '90-99' },
-    'edge/skater-shot-speed-top-10/defense/90-99',
+    { positions: 'defense', sortBy: '90-100' },
+    'edge/skater-shot-speed-top-10/defense/90-100',
   ],
   [
     'skaterShotLocationTop10',

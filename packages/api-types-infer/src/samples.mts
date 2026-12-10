@@ -745,7 +745,7 @@ export async function buildSamples(): Promise<Sample[]> {
     ],
     [
       'skaterShotSpeedTop10',
-      ['max', 'over-100', '90-99', '80-89', '70-79'],
+      ['max', 'over-100', '90-100', '80-90', '70-80'],
       { positions: true },
     ],
     [
@@ -781,7 +781,7 @@ export async function buildSamples(): Promise<Sample[]> {
     ],
     [
       'teamShotSpeedTop10',
-      ['max', 'over-100', '90-99', '80-89', '70-79'],
+      ['max', 'over-100', '90-100', '80-90', '70-80'],
       { positions: true },
     ],
     [
