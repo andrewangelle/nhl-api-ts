@@ -341,16 +341,42 @@ export const queryFilterArgs: ArgSpec[] = [
   },
 ];
 
-// biome-ignore lint/suspicious/noExplicitAny: parsed CLI values
-export function buildQueryContext(values: Record<string, any>) {
-  const filters = [];
+type Param<
+  Func extends (...args: never[]) => unknown,
+  Idx extends number = 0,
+> = Parameters<Func>[Idx];
+
+export type QueryValues = {
+  gameType?: Param<typeof filter.gameType>;
+  seasonStart?: Param<typeof filter.season>;
+  seasonEnd?: Param<typeof filter.season, 1>;
+  franchiseId?: Param<typeof filter.franchise>;
+  position?: Param<typeof filter.position>;
+  nationality?: Param<typeof filter.nationality>;
+  decision?: Param<typeof filter.decision>;
+  draftYear?: Param<typeof filter.draft>;
+  draftRound?: Param<typeof filter.draft, 1>;
+  rookie?: Param<typeof filter.experience>;
+  homeRoad?: Param<typeof filter.homeRoad>;
+  opponentFranchiseId?: Param<typeof filter.opponent>;
+  shootCatch?: Param<typeof filter.shootCatch>;
+  active?: boolean;
+  hallOfFame?: boolean;
+};
+
+export function buildQueryContext(values: QueryValues) {
+  const filters: ReturnType<typeof filter.gameType>[] = [];
+
   if (values.gameType !== undefined) {
     filters.push(filter.gameType(values.gameType));
   }
 
   if (values.seasonStart !== undefined || values.seasonEnd !== undefined) {
     const first = values.seasonStart ?? values.seasonEnd;
-    filters.push(filter.season(first, values.seasonEnd ?? first));
+
+    if (first !== undefined) {
+      filters.push(filter.season(first, values.seasonEnd ?? first));
+    }
   }
 
   if (values.franchiseId !== undefined) {
