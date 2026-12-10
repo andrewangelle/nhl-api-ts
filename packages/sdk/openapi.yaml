@@ -14924,7 +14924,7 @@ paths:
           in: path
           required: true
           description: Metric to rank by. Every row has every metric; this only reorders.
-          schema: { type: string, enum: [max, over-100, 90-99, 80-89, 70-79] }
+          schema: { type: string, enum: [max, over-100, 90-100, 80-90, 70-80] }
         - $ref: '#/components/parameters/EdgeSeason'
         - $ref: '#/components/parameters/EdgeGameType'
       responses:
@@ -15068,7 +15068,7 @@ paths:
           in: path
           required: true
           description: Metric to rank by. Every row has every metric; this only reorders.
-          schema: { type: string, enum: [max, over-100, 90-99, 80-89, 70-79] }
+          schema: { type: string, enum: [max, over-100, 90-100, 80-90, 70-80] }
         - $ref: '#/components/parameters/EdgeSeason'
         - $ref: '#/components/parameters/EdgeGameType'
       responses:

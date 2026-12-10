@@ -4107,7 +4107,7 @@ export interface EdgeShotLocationTop10Params extends EdgePositionTop10Params<Edg
 }
 
 // @public (undocumented)
-export type EdgeShotSpeedSortBy = OpenUnion<'max' | 'over-100' | '90-99' | '80-89' | '70-79'>;
+export type EdgeShotSpeedSortBy = OpenUnion<'max' | 'over-100' | '90-100' | '80-90' | '70-80'>;
 
 // @public (undocumented)
 export type EdgeSkatingDistanceSortBy = OpenUnion<'total' | 'per-60' | 'max-game' | 'max-period'>;

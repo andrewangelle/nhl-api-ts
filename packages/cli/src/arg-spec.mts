@@ -254,9 +254,9 @@ export const skatingSpeedSortBy = edgeSortBy([
 export const shotSpeedSortBy = edgeSortBy([
   'max',
   'over-100',
-  '90-99',
-  '80-89',
-  '70-79',
+  '90-100',
+  '80-90',
+  '70-80',
 ]);
 
 export const shotLocationSortBy = edgeSortBy(['sog', 'goals', 'shooting-pctg']);
