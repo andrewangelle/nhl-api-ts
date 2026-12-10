@@ -34,7 +34,7 @@
   ".skatingSpeed": "object",
   ".skatingSpeed.burstsOver20": "object",
   ".skatingSpeed.burstsOver20.leagueAvg": "object",
-  ".skatingSpeed.burstsOver20.leagueAvg.value": "float",
+  ".skatingSpeed.burstsOver20.leagueAvg.value": "float|integer",
   ".skatingSpeed.burstsOver20.percentile": "float|integer",
   ".skatingSpeed.burstsOver20.value": "integer",
   ".skatingSpeed.speedMax": "object",
