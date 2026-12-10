@@ -104,7 +104,7 @@
   ".sogSummary[].shootingPctgLeagueAvg": "float",
   ".sogSummary[].shootingPctgRank": "integer",
   ".sogSummary[].shots": "integer",
-  ".sogSummary[].shotsLeagueAvg": "float",
+  ".sogSummary[].shotsLeagueAvg": "float|integer",
   ".sogSummary[].shotsRank": "integer",
   ".team": "object",
   ".team.abbrev": "string",

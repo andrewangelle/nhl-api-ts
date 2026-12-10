@@ -71,6 +71,7 @@
   ".leaders.highDangerSavePctg.player.team.abbrev": "string",
   ".leaders.highDangerSavePctg.player.team.commonName": "object",
   ".leaders.highDangerSavePctg.player.team.commonName.default": "string",
+  ".leaders.highDangerSavePctg.player.team.commonName.fr": "string?",
   ".leaders.highDangerSavePctg.player.team.placeNameWithPreposition": "object",
   ".leaders.highDangerSavePctg.player.team.placeNameWithPreposition.default": "string",
   ".leaders.highDangerSavePctg.player.team.placeNameWithPreposition.fr": "string",
