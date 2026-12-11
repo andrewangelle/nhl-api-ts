@@ -266,6 +266,15 @@ export const dailyScoresFixture: DailyScores = {
         sog: 21,
         logo: 'https://assets.nhle.com/logos/exhib/svg/MCD_light.svg',
       },
+      specialEvent: {
+        parentId: 6,
+        name: {
+          default: '2024 Honda NHL All-Star Game',
+          fr: 'Rencontre All-Star NHL',
+          sk: 'Zápas hviezd NHL',
+          sv: 'NHL All-Star-match',
+        },
+      },
       gameCenterLink: '/gamecenter/mkn-vs-mcd/2024/02/03/2023040681',
       threeMinRecap:
         '/video/recap-team-mackinnon-at-team-mcdavid-2-3-24-6346192147112',

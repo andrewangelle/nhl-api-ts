@@ -159,8 +159,6 @@ export const metaFixture: Meta = {
     {
       playerId: 8476945,
       playerSlug: 'connor-hellebuyck-8476945',
-      actionShot:
-        'https://assets.nhle.com/mugs/actionshots/1296x729/8476945.jpg',
       name: { default: 'Connor Hellebuyck' },
       currentTeams: [{ teamId: 1, abbrev: 'NJD', force: true }],
       isGoalie: true,

@@ -58,7 +58,7 @@ export interface Meta {
 export interface MetaPlayer {
   playerId: number;
   playerSlug: string;
-  actionShot: string;
+  actionShot?: string;
   name: LocalizedString;
   currentTeams: MetaPlayerTeam[];
   isGoalie: boolean;
