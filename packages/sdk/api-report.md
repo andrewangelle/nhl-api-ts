@@ -4262,7 +4262,7 @@ function meta(ctx: Context, input?: {
 // @public (undocumented)
 export interface MetaPlayer {
     // (undocumented)
-    actionShot: string;
+    actionShot?: string;
     // (undocumented)
     currentTeams: MetaPlayerTeam[];
     // (undocumented)

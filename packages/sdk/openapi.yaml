@@ -5248,7 +5248,6 @@ components:
       required:
         - playerId
         - playerSlug
-        - actionShot
         - name
         - currentTeams
         - isGoalie
