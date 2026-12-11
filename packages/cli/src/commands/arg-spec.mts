@@ -4,7 +4,7 @@ import {
   isValidQuery,
   type NHLClient,
 } from '@nhl-api-ts/sdk';
-import type { CommandSpec } from '#src/commands.mjs';
+import type { CommandSpec } from '#src/commands/commands.mjs';
 
 export type ArgType =
   | 'string'

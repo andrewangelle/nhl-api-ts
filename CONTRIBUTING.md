@@ -115,7 +115,7 @@ rest by hand, then update `packages/api-types-infer/shapes/`
 
 See "Adding or changing an endpoint" in [AGENTS.md](AGENTS.md#adding-or-changing-an-endpoint).
 In short (paths under `packages/sdk/`): SDK method + JSDoc, CLI
-command in `packages/cli/src/commands.mts`, a URL test, README entry, `openapi.yaml`
+command in `packages/cli/src/commands/commands.mts`, a URL test, README entry, `openapi.yaml`
 path, and the regenerated reports.
 
 ## Code style

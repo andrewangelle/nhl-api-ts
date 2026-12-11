@@ -1,6 +1,6 @@
 import type { NHLClient } from '@nhl-api-ts/sdk';
 import { SKATER_REPORT_TYPES } from '@nhl-api-ts/sdk';
-import type { ArgSpec } from '#src/arg-spec.mjs';
+import type { ArgSpec } from '#src/commands/arg-spec.mjs';
 import {
   allTimeSeason,
   apiSleepRate,
@@ -34,7 +34,7 @@ import {
   sortExpr,
   start,
   teamAbbr,
-} from '#src/arg-spec.mjs';
+} from '#src/commands/arg-spec.mjs';
 
 export interface ModuleSpec {
   name: string;
