@@ -1,5 +1,13 @@
 # @nhl-api-ts/sdk
 
+## 0.5.1
+
+### Patch Changes
+
+- [#31](https://github.com/andrewangelle/nhl-api-ts/pull/31) [`f23cc22`](https://github.com/andrewangelle/nhl-api-ts/commit/f23cc22cacec615532c4d5a8b409580903bceb1f) Thanks [@andrewangelle](https://github.com/andrewangelle)! - ## Updated types ##
+  
+    **Misc**: Make `actionShot` optional in `MetaPlayer` type
+
 ## 0.5.0
 
 ### Minor Changes
