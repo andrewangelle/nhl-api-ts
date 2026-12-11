@@ -217,7 +217,7 @@ function model(history: History): Entry[] {
     let firstFetchAt: number | undefined;
     let failedBeforeFetch = false;
 
-    const progress = (processed: number) => {
+    function progress(processed: number) {
       const elapsed =
         firstFetchAt === undefined ? 0 : (clock - firstFetchAt) / 1000;
       const rate = elapsed > 0 ? fetched / elapsed : 0;
@@ -238,7 +238,7 @@ function model(history: History): Entry[] {
       ) {
         entries.push({ ...entry, stream: 'out' });
       }
-    };
+    }
 
     progress(0);
     for (const [gameIndex, outcome] of season.games.entries()) {

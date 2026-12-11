@@ -2,7 +2,7 @@
   "$": "object",
   ".players": "array",
   ".players[]": "object",
-  ".players[].actionShot": "string",
+  ".players[].actionShot": "string?",
   ".players[].currentTeams": "array",
   ".players[].currentTeams[]": "object",
   ".players[].currentTeams[].abbrev": "string",
