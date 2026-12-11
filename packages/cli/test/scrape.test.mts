@@ -17,7 +17,7 @@ import {
   mockFetch,
   type Responder,
 } from '@nhl-api-ts/sdk/test-utils/fetch-mock';
-import { runCli } from '#src/run.mjs';
+import { runCli } from '#src/entry.mjs';
 
 const RULES = 'https://api.nhle.com/stats/rest/en/season';
 const WEB = 'https://api-web.nhle.com/v1/';

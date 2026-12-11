@@ -23,7 +23,7 @@ The repository is a pnpm workspace:
 - `packages/scraper`: the scraper, published to npm as `@nhl-api-ts/scraper`.
   Resumable bulk download of play-by-play and shift chart data, one file per
   game. It depends on `@nhl-api-ts/sdk` (`workspace:^`) and imports only its
-  public exports. The CLI's `scrape` command (`packages/cli/src/scrape.mts`)
+  public exports. The CLI's `scrape` command (`packages/cli/src/commands/scrape.mts`)
   runs it. Its default logger writes to stdout/stderr on purpose (the
   progress output is the product); nothing else in its `src/` calls
   `console`. Its `./testing` and `./test-utils/api` exports are
@@ -117,12 +117,16 @@ packages/sdk/
 packages/cli/
   src/
     cli.mts            bin entry (#!/usr/bin/env node)
-    commands.mts       MODULES: the CLI spec (ModuleSpec/CommandSpec) for every SDK method
+    entry.mts          runCli: dispatch, --help/--version, exit codes
     arg-spec.mts       ArgSpec, UsageError, shared flag definitions and query-filter args
-    run.mts            argument parsing, help, --version, exit codes
-    scrape.mts         `scrape` command: its own parser and help, runs @nhl-api-ts/scraper
     io.mts             CliIO (stdout/stderr, createClient/createScraper test seams)
-    colors.mts         help-text styling
+    utils.mts          help-text colors, kebab
+    commands/
+      commands.mts     MODULES: the CLI spec (ModuleSpec/CommandSpec) for every SDK method
+      help.mts         root/module/command help text, scrape help and flag tables
+      parsing.mts      argument parsing (module commands and `scrape`), client options
+      scrape.mts       `scrape` command: runScrape, runs @nhl-api-ts/scraper
+      version.mts      --version output
   test/cli.test.mts    runCli tests, incl. "exposes every SDK method as a command"
   test/scrape.test.mts `scrape` tests (fake API from @nhl-api-ts/scraper/test-utils/api)
   docs/                cli-and-jq.md
@@ -192,8 +196,8 @@ Paths in the rest of this file (`src/`, `test/`, `docs/`, ...) are relative to
 1. Add the method to the module class in `src/api/<module>.mts`, with a JSDoc
    block that has `@param params.x` lines and an `@example` that shows the
    real URL or an SDK call.
-2. Add a matching `CommandSpec` in `packages/cli/src/commands.mts` (reuse or
-   add shared `ArgSpec`s in `packages/cli/src/arg-spec.mts`).
+2. Add a matching `CommandSpec` in `packages/cli/src/commands/commands.mts` (reuse or
+   add shared `ArgSpec`s in `packages/cli/src/commands/arg-spec.mts`).
    `packages/cli/test/cli.test.mts` ("exposes every SDK method as a command") fails if an
    SDK method has no CLI command. That test lists methods from the class
    prototype, so if you add a **private** helper method, add its name to the
