@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { runCli } from '#src/run.mjs';
+import { runCli } from '#src/entry.mjs';
 
 // Exit quietly when the reader goes away (e.g. `nhl-api-ts ... | head`).
 process.stdout.on('error', (err: NodeJS.ErrnoException) => {
