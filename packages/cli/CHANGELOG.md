@@ -1,5 +1,17 @@
 # @nhl-api-ts/cli
 
+## 0.5.0
+
+### Minor Changes
+
+- [#34](https://github.com/andrewangelle/nhl-api-ts/pull/34) [`acf626a`](https://github.com/andrewangelle/nhl-api-ts/commit/acf626ae85ed20bdbca002afe6f33e62270f16dc) Thanks [@andrewangelle](https://github.com/andrewangelle)! - **Misc**: `misc.games` now requires a `gameId`. The stats API `game` endpoint now returns a 400 `Invalid filter` for any filter without an exact game id clause. The `season`, `gameType`, `teamId`, `startDate`, `endDate` and `cayenneExp` filters remain and are joined to the id with `and`, so the result is that one game if it matches them all, otherwise empty. The CLI `misc games` command takes a required `<game-id>`.
+
+### Patch Changes
+
+- Updated dependencies [[`73a4c70`](https://github.com/andrewangelle/nhl-api-ts/commit/73a4c70d5b42a80add82612b6091bef220246fbb), [`acf626a`](https://github.com/andrewangelle/nhl-api-ts/commit/acf626ae85ed20bdbca002afe6f33e62270f16dc)]:
+  - @nhl-api-ts/sdk@0.6.0
+  - @nhl-api-ts/scraper@0.1.3
+
 ## 0.4.0
 
 ### Minor Changes
