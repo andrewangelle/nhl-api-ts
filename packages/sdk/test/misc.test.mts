@@ -8,6 +8,7 @@ import {
 } from '@nhl-api-ts/sdk/test-utils/fetch-mock';
 import {
   createNHLClient,
+  type GamesParams,
   type NHLClient,
   ServerErrorException,
 } from '#src/index.mjs';
@@ -130,27 +131,29 @@ describe('Misc', () => {
     return queryOf(url).cayenneExp;
   }
 
-  it('games filters by season', async () => {
-    const fetchSpy = mockFetch(() => ({ body: { data: [], total: 0 } }));
+  it('games filters by game id', async () => {
+    const row = { id: 2023020280, season: 20232024 };
+    const fetchSpy = mockFetch(() => ({ body: { data: [row], total: 1 } }));
     assert.deepEqual(
-      await createNHLClient().misc.games({ season: 20232024 }),
-      [],
+      await createNHLClient().misc.games({ gameId: 2023020280 }),
+      [row],
     );
     assert.deepEqual(calledUrls(fetchSpy), [
-      'https://api.nhle.com/stats/rest/en/game?cayenneExp=season%3D20232024',
+      'https://api.nhle.com/stats/rest/en/game?cayenneExp=id%3D2023020280',
     ]);
   });
 
   it('games teamId matches home or away', async () => {
     assert.equal(
-      await gamesExp({ teamId: 10 }),
-      'homeTeamId=10 or visitingTeamId=10',
+      await gamesExp({ gameId: 2023020280, teamId: 10 }),
+      '(id=2023020280) and (homeTeamId=10 or visitingTeamId=10)',
     );
   });
 
-  it('games joins every filter with and', async () => {
+  it('games joins every filter to the game id with and', async () => {
     assert.equal(
       await gamesExp({
+        gameId: '2024030111',
         season: '20232024',
         gameType: 3,
         teamId: 10,
@@ -158,14 +161,17 @@ describe('Misc', () => {
         endDate: '2024-05-31',
         cayenneExp: 'homeScore>=5',
       }),
-      "(season=20232024) and (gameType=3) and (homeTeamId=10 or visitingTeamId=10) and (gameDate>='2024-04-01') and (gameDate<='2024-05-31') and (homeScore>=5)",
+      "(id=2024030111) and (season=20232024) and (gameType=3) and (homeTeamId=10 or visitingTeamId=10) and (gameDate>='2024-04-01') and (gameDate<='2024-05-31') and (homeScore>=5)",
     );
   });
 
-  it('games rejects a call without a filter, without a request', async () => {
+  it('games rejects a call without a game id, without a request', async () => {
     const fetchSpy = mockFetch();
-    for (const params of [{}, { cayenneExp: ' ' }]) {
-      await assert.rejects(createNHLClient().misc.games(params), RangeError);
+    for (const params of [{}, { season: 20232024 }, { gameId: '' }]) {
+      await assert.rejects(
+        createNHLClient().misc.games(params as GamesParams),
+        RangeError,
+      );
     }
     assert.equal(fetchSpy.mock.callCount(), 0);
   });
@@ -173,7 +179,10 @@ describe('Misc', () => {
   it('games rejects a bad date', async () => {
     mockFetch();
     await assert.rejects(
-      createNHLClient().misc.games({ startDate: '2024/01/01' }),
+      createNHLClient().misc.games({
+        gameId: 2023020280,
+        startDate: '2024/01/01',
+      }),
       RangeError,
     );
   });

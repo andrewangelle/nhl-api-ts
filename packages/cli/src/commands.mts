@@ -997,8 +997,10 @@ export const MODULES: ModuleSpec[] = [
       },
       {
         name: 'games',
-        description: 'Games from the stats API (needs at least one filter)',
+        description:
+          'A game from the stats API by id (other filters must also match)',
         args: [
+          gameId,
           season,
           {
             name: 'gameType',

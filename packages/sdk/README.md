@@ -199,7 +199,7 @@ Rounds per draft year live in `misc.draftYearAndRounds()`.
 - `glossary()`, `config()`, `countries()`, `seasonSpecificRulesAndInfo()`,
   `draftYearAndRounds()`
 - `componentSeasons()` — the season and game type the stats API serves by default
-- `games({ [season], [gameType], [teamId], [startDate], [endDate], [cayenneExp] })` — stats API games, e.g. `{ season: 20232024, teamId: 10 }`. At least one filter is required (unfiltered is every game ever, about 19 MB)
+- `games({ gameId, [season], [gameType], [teamId], [startDate], [endDate], [cayenneExp] })` — a game from the stats API. The API requires an exact `gameId`; the other filters are joined to it with `and`, so the result is that one game if it matches them all, otherwise empty. For a season's games use `schedule.teamSeasonSchedule()` or `schedule.weeklySchedule()`
 - `ping()` — stats API health check; resolves `true`, and throws on any failure (it never returns `false`)
 - `seasonIds()` — every season id (`19171918` ... current)
 - `tvSchedule({ [date] })` — national TV broadcasts for the week around a date
