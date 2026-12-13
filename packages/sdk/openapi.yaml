@@ -15408,12 +15408,12 @@ paths:
       tags: [misc]
       operationId: games
       x-sdk-method: [misc.games]
-      summary: 'Games matching a filter on the row fields (`season`, `gameType`, `gameDate`, `homeTeamId`, ...; `seasonId` is a 400). Unfiltered it is every game ever (about 19 MB), so the SDK requires a filter.'
+      summary: 'A game by id. The filter must include an exact `id=` clause; other clauses on the row fields (`season`, `gameType`, `gameDate`, `homeTeamId`, ...) can be joined to it with `and` and still filter. Without `id=`, any filter (or none) is a 400 `Invalid filter`.'
       parameters:
         - name: cayenneExp
           in: query
           required: true
-          schema: { type: string, example: season=20232024 }
+          schema: { type: string, example: id=2023020280 }
       responses:
         '200': { $ref: '#/components/responses/StatsGames' }
   /ping:

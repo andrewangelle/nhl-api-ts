@@ -94,7 +94,9 @@ export async function componentSeasons(
 }
 
 export interface GamesParams {
-  /** Season in YYYYYYYY format, e.g. 20232024 (about 1,500 games). */
+  /** Game id, e.g. 2023020280. The API rejects any filter without one. */
+  gameId: Id;
+  /** Season in YYYYYYYY format, e.g. 20232024. */
   season?: Id;
   /** 1=Preseason, 2=Regular season, 3=Playoffs. */
   gameType?: number;
@@ -113,6 +115,7 @@ export interface GamesParams {
 }
 
 function gamesClauses({
+  gameId,
   season,
   gameType,
   teamId,
@@ -120,7 +123,7 @@ function gamesClauses({
   endDate,
   cayenneExp,
 }: GamesParams): string[] {
-  const clauses: string[] = [];
+  const clauses = [`id=${gameId}`];
   if (season !== undefined && season !== null) {
     clauses.push(`season=${season}`);
   }
@@ -143,30 +146,34 @@ function gamesClauses({
 }
 
 /**
- * Gets games from the stats API. At least one filter is required:
- * unfiltered, the API sends every game ever played (about 19 MB).
+ * Gets a game from the stats API. The API requires an exact game id filter
+ * (without one, every filter is a 400), so this returns at most one row. The
+ * other filters are joined to the id with `and`; the row comes back only if
+ * the game matches all of them, otherwise the array is empty.
  *
+ * @param params.gameId Game id, e.g. 2023020280
  * @param params.season Season in YYYYYYYY format, e.g. 20232024
  * @param params.gameType 1=Preseason, 2=Regular season, 3=Playoffs
  * @param params.teamId NHL team id, home or away, e.g. 10
  * @param params.startDate First game date, YYYY-MM-DD
  * @param params.endDate Last game date, YYYY-MM-DD
  * @param params.cayenneExp Extra filter expression, e.g. "homeScore>=7"
- * @throws RangeError When no filter is given, or a date is not YYYY-MM-DD
- * @example await client.misc.games({ season: 20232024, teamId: 10, gameType: 3 })
+ * @throws RangeError When gameId is missing, or a date is not YYYY-MM-DD
+ * @example https://api.nhle.com/stats/rest/en/game?cayenneExp=id=2023020280
  */
 export async function games(
   ctx: Context,
   params: GamesParams,
 ): Promise<StatsGame[]> {
-  const clauses = gamesClauses(params);
-  if (clauses.length === 0) {
-    throw new RangeError(
-      'Missing filter. Pass season, gameType, teamId, a date or cayenneExp.',
-    );
+  if (
+    params.gameId === undefined ||
+    params.gameId === null ||
+    params.gameId === ''
+  ) {
+    throw new RangeError('Missing gameId. The stats API requires a game id.');
   }
   return getData(ctx, 'stats/rest/en/game', {
-    cayenneExp: andClauses(clauses),
+    cayenneExp: andClauses(gamesClauses(params)),
   });
 }
 

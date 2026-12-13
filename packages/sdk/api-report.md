@@ -2575,6 +2575,7 @@ export type GameScheduleState = OpenUnion<'OK' | 'PPD' | 'SUSP' | 'CNCL' | 'TBD'
 export interface GamesParams {
     cayenneExp?: string;
     endDate?: string;
+    gameId: Id;
     gameType?: number;
     season?: Id;
     startDate?: string;

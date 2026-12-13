@@ -126,19 +126,19 @@ export const draftYearFixture: DraftYear = {
 };
 
 export const statsGameFixture: StatsGame = {
-  id: 2025010001,
-  easternStartTime: '2025-09-21T18:00:00',
-  gameDate: '2025-09-21',
+  id: 2025020001,
+  easternStartTime: '2025-10-07T17:00:00',
+  gameDate: '2025-10-07',
   gameNumber: 1,
   gameScheduleStateId: 1,
-  gameStateId: 6,
-  gameType: 1,
+  gameStateId: 7,
+  gameType: 2,
   homeScore: 3,
-  homeTeamId: 26,
+  homeTeamId: 13,
   period: 3,
   season: 20252026,
-  visitingScore: 1,
-  visitingTeamId: 24,
+  visitingScore: 2,
+  visitingTeamId: 16,
 };
 
 export const glossaryEntryFixture: GlossaryEntry = {

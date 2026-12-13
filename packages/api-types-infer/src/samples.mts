@@ -421,8 +421,8 @@ export async function buildSamples(): Promise<Sample[]> {
     );
   }
   add('misc.componentSeasons', {}, (client) => client.misc.componentSeasons());
-  for (const season of ['20252026', '19801981']) {
-    add('misc.games', { season }, (client) => client.misc.games({ season }));
+  for (const gameId of ['2025020001', '1980020001']) {
+    add('misc.games', { gameId }, (client) => client.misc.games({ gameId }));
   }
   for (const [kind, params] of [
     ['empty', {}],
