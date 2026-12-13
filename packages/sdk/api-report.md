@@ -4528,8 +4528,7 @@ export interface PastGameResult {
 
 // @public (undocumented)
 export interface PenaltyDetails {
-    // (undocumented)
-    committedByPlayerId: number;
+    committedByPlayerId?: number;
     // (undocumented)
     descKey: OpenUnion<'elbowing' | 'holding-obstruction' | 'high-sticking' | 'interference' | 'holding-the-stick' | 'slashing' | 'cross-checking' | 'roughing' | 'holding' | 'hooking' | 'fighting' | 'tripping' | 'instigator' | 'instigator-misconduct'>;
     drawnByPlayerId?: number;
@@ -4550,8 +4549,7 @@ export interface PenaltyDetails {
 
 // @public (undocumented)
 export interface PenaltyEntry {
-    // (undocumented)
-    committedByPlayer: PenaltyPlayer;
+    committedByPlayer?: PenaltyPlayer;
     // (undocumented)
     descKey: OpenUnion<'elbowing' | 'holding-obstruction' | 'high-sticking' | 'interference' | 'holding-the-stick' | 'slashing' | 'cross-checking' | 'roughing' | 'holding' | 'hooking' | 'fighting' | 'tripping' | 'instigator' | 'instigator-misconduct'>;
     drawnBy?: PenaltyPlayer;
@@ -6645,7 +6643,7 @@ export interface ShotOnGoalDetails {
     // (undocumented)
     shootingPlayerId: number;
     // (undocumented)
-    shotType: ShotType;
+    shotType?: ShotType;
     // (undocumented)
     xCoord?: number;
     // (undocumented)

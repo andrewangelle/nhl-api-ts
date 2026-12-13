@@ -801,7 +801,8 @@ export interface PenaltyDetails {
     | 'instigator-misconduct'
   >;
   duration: number;
-  committedByPlayerId: number;
+  /** Absent for bench penalties (`typeCode` `BEN`), e.g. an unsuccessful challenge */
+  committedByPlayerId?: number;
   /** Absent for penalties nobody drew, e.g. misconducts */
   drawnByPlayerId?: number;
   /** Only when someone other than the committing player serves the penalty */
@@ -816,7 +817,8 @@ export interface PenaltyEntry {
   timeInPeriod: string;
   type: string;
   duration: number;
-  committedByPlayer: PenaltyPlayer;
+  /** Absent for bench penalties, e.g. an unsuccessful challenge */
+  committedByPlayer?: PenaltyPlayer;
   teamAbbrev: LocalizedString;
   /** Absent for penalties nobody drew, e.g. misconducts */
   drawnBy?: PenaltyPlayer;
@@ -1185,7 +1187,7 @@ export interface ShootoutLiveScore {
 }
 
 export interface ShotOnGoalDetails {
-  shotType: ShotType;
+  shotType?: ShotType;
   shootingPlayerId: number;
   goalieInNetId: number;
   eventOwnerTeamId: number;
