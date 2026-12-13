@@ -284,6 +284,7 @@
   ".totalDistanceSkatedLeague.topFiveSkaters[].homeTeam.abbrev": "string",
   ".totalDistanceSkatedLeague.topFiveSkaters[].homeTeam.commonName": "object",
   ".totalDistanceSkatedLeague.topFiveSkaters[].homeTeam.commonName.default": "string",
+  ".totalDistanceSkatedLeague.topFiveSkaters[].homeTeam.commonName.fr": "string?",
   ".totalDistanceSkatedLeague.topFiveSkaters[].homeTeam.conference": "string",
   ".totalDistanceSkatedLeague.topFiveSkaters[].homeTeam.division": "string",
   ".totalDistanceSkatedLeague.topFiveSkaters[].homeTeam.id": "integer",
