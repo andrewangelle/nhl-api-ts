@@ -1,5 +1,17 @@
 # @nhl-api-ts/sdk
 
+## 0.6.0
+
+### Minor Changes
+
+- [#34](https://github.com/andrewangelle/nhl-api-ts/pull/34) [`acf626a`](https://github.com/andrewangelle/nhl-api-ts/commit/acf626ae85ed20bdbca002afe6f33e62270f16dc) Thanks [@andrewangelle](https://github.com/andrewangelle)! - **Misc**: `misc.games` now requires a `gameId`. The stats API `game` endpoint now returns a 400 `Invalid filter` for any filter without an exact game id clause. The `season`, `gameType`, `teamId`, `startDate`, `endDate` and `cayenneExp` filters remain and are joined to the id with `and`, so the result is that one game if it matches them all, otherwise empty. The CLI `misc games` command takes a required `<game-id>`.
+
+### Patch Changes
+
+- [#33](https://github.com/andrewangelle/nhl-api-ts/pull/33) [`73a4c70`](https://github.com/andrewangelle/nhl-api-ts/commit/73a4c70d5b42a80add82612b6091bef220246fbb) Thanks [@andrewangelle](https://github.com/andrewangelle)! - ## Updated types ##
+  
+    **Game Center**: Make `committedByPlayerId` optional in `PenaltyDetails` and `committedByPlayer` optional in `PenaltyEntry` (bench penalties such as an unsuccessful challenge have no committing player), and make `shotType` optional in `ShotOnGoalDetails`
+
 ## 0.5.1
 
 ### Patch Changes
