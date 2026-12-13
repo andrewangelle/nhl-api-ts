@@ -408,7 +408,8 @@ shapes are built by the SDK:
 
 Some methods unwrap an envelope for you: `franchises()` returns `data`,
 `teamMonthlySchedule()` returns `games`, `playerGameLog()` returns `gameLog`.
-The JSDoc on each method says what you get back.
+A stats API method that unwraps `data` returns `[]` when the response has
+none. The JSDoc on each method says what you get back.
 
 ## Response types
 
