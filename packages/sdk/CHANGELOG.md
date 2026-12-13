@@ -1,5 +1,15 @@
 # @nhl-api-ts/sdk
 
+## 0.7.0
+
+### Minor Changes
+
+- [#37](https://github.com/andrewangelle/nhl-api-ts/pull/37) [`fc73c26`](https://github.com/andrewangelle/nhl-api-ts/commit/fc73c2666e8ca5e90959f6d7eae21fe3be839959) Thanks [@andrewangelle](https://github.com/andrewangelle)! - **Stats**: `goalieStatsSummary` now sends `defaultCayenneExp` as given and no longer adds a `franchiseId` clause to it, as `skaterStatsSummary` already did. `skaterStatsSummary` and `goalieStatsSummary` now also send an empty `defaultCayenneExp` as given instead of `franchiseId=<id> and `, which the stats API rejected with a 400.
+
+### Patch Changes
+
+- [#37](https://github.com/andrewangelle/nhl-api-ts/pull/37) [`5618af0`](https://github.com/andrewangelle/nhl-api-ts/commit/5618af0a7cfabbe0bb51a2ceb4168502ee62873d) Thanks [@andrewangelle](https://github.com/andrewangelle)! - **Stats**: `teamSummary` and `skaterStatsSummary` now return `[]` instead of `undefined` when the response has no `data`, like `goalieStatsSummary` and every other stats API method that unwraps `data`.
+
 ## 0.6.0
 
 ### Minor Changes
