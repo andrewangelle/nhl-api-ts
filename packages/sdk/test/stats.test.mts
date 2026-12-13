@@ -263,7 +263,7 @@ describe('Stats', () => {
     });
   });
 
-  it('goalieStatsSummary prefixes franchise even with a custom cayenneExp', async () => {
+  it('goalieStatsSummary uses a custom cayenneExp as given, without the franchise', async () => {
     const fetchSpy = mockFetch(() => ({ body: {} }));
     const data = await createNHLClient().stats.goalieStatsSummary({
       startSeason: '20222023',
@@ -275,12 +275,122 @@ describe('Stats', () => {
     });
     assert.deepEqual(data, []);
     const query = queryOf(calledUrls(fetchSpy)[0]);
-    assert.equal(query.cayenneExp, 'franchiseId=6 and gameTypeId=3');
+    assert.equal(query.cayenneExp, 'gameTypeId=3');
     assert.equal(
       query.sort,
       '[{"property":"wins","direction":"DESC"},{"property":"gamesPlayed","direction":"ASC"},{"property":"playerId","direction":"ASC"}]',
     );
   });
+
+  it('goalieStatsSummary with franchise, season range and options', async () => {
+    const fetchSpy = mockFetch(() => ({ body: { data: [] } }));
+    await createNHLClient().stats.goalieStatsSummary({
+      startSeason: '20222023',
+      endSeason: '20232024',
+      statsType: 'advanced',
+      gameTypeId: 3,
+      franchiseId: 6,
+      aggregate: true,
+      sortExpr: [{ property: 'savePct', direction: 'DESC' }],
+      start: 50,
+      limit: 10,
+      factCayenneExp: 'gamesPlayed>=5',
+    });
+    const [url] = calledUrls(fetchSpy);
+    assert.equal(pathOf(url), `${STATS}en/goalie/advanced`);
+    assert.deepEqual(queryOf(url), {
+      isAggregate: 'true',
+      isGame: 'false',
+      start: '50',
+      limit: '10',
+      factCayenneExp: 'gamesPlayed>=5',
+      sort: '[{"property":"savePct","direction":"DESC"}]',
+      cayenneExp:
+        'franchiseId=6 and gameTypeId=3 and seasonId<=20232024 and seasonId>=20222023',
+    });
+  });
+
+  it('goalieStatsSummary uses the report default sort for an empty sortExpr', async () => {
+    const fetchSpy = mockFetch(() => ({ body: { data: [] } }));
+    await createNHLClient().stats.goalieStatsSummary({
+      startSeason: '20232024',
+      sortExpr: [],
+    });
+    assert.equal(
+      queryOf(calledUrls(fetchSpy)[0]).sort,
+      '[{"property":"wins","direction":"DESC"},{"property":"gamesPlayed","direction":"ASC"},{"property":"playerId","direction":"ASC"}]',
+    );
+  });
+
+  it('teamSummary with a custom cayenneExp, sort and paging', async () => {
+    const fetchSpy = mockFetch(() => ({ body: { data: [] } }));
+    await createNHLClient().stats.teamSummary({
+      startSeason: '20232024',
+      endSeason: '20232024',
+      isGame: true,
+      sortExpr: [{ property: 'goalsFor', direction: 'DESC' }],
+      start: 50,
+      limit: 10,
+      factCayenneExp: 'gamesPlayed>=1',
+      defaultCayenneExp: 'teamId=10',
+    });
+    assert.deepEqual(queryOf(calledUrls(fetchSpy)[0]), {
+      isAggregate: 'false',
+      isGame: 'true',
+      start: '50',
+      limit: '10',
+      factCayenneExp: 'gamesPlayed>=1',
+      sort: '[{"property":"goalsFor","direction":"DESC"}]',
+      cayenneExp: 'teamId=10',
+    });
+  });
+
+  it('skaterStatsSummary uses a custom cayenneExp as given, without the franchise', async () => {
+    const fetchSpy = mockFetch(() => ({ body: { data: [] } }));
+    await createNHLClient().stats.skaterStatsSummary({
+      startSeason: '20232024',
+      endSeason: '20232024',
+      franchiseId: 19,
+      aggregate: true,
+      sortExpr: [{ property: 'goals', direction: 'DESC' }],
+      start: 25,
+      limit: 100,
+      factCayenneExp: 'gamesPlayed>=10',
+      defaultCayenneExp: 'gameTypeId=3',
+    });
+    assert.deepEqual(queryOf(calledUrls(fetchSpy)[0]), {
+      isAggregate: 'true',
+      isGame: 'false',
+      start: '25',
+      limit: '100',
+      factCayenneExp: 'gamesPlayed>=10',
+      sort: '[{"property":"goals","direction":"DESC"}]',
+      cayenneExp: 'gameTypeId=3',
+    });
+  });
+
+  const bodyCases: [string, (client: NHLClient) => Promise<unknown>][] = [
+    [
+      'gametypesPerSeasonDirectoryByTeam',
+      (client) =>
+        client.stats.gametypesPerSeasonDirectoryByTeam({ teamAbbr: 'BUF' }),
+    ],
+    [
+      'playerCareerStats',
+      (client) => client.stats.playerCareerStats({ playerId: 8481528 }),
+    ],
+    ['skaterStatsLeaders', (client) => client.stats.skaterStatsLeaders()],
+    ['goalieStatsLeaders', (client) => client.stats.goalieStatsLeaders()],
+    ['clubStats', (client) => client.stats.clubStats({ teamAbbr: 'TOR' })],
+  ];
+
+  for (const [name, call] of bodyCases) {
+    it(`${name} returns the response body`, async () => {
+      const body = { marker: name };
+      mockFetch(() => ({ body }));
+      assert.deepEqual(await call(createNHLClient()), body);
+    });
+  }
 });
 
 // Compile-time checks (`tsc -p test`). They live here, not in test/types/,
@@ -424,14 +534,26 @@ describe('Stats: stats API leaders and milestones', () => {
     });
   }
 
-  it('skaterLeaders unwraps data', async () => {
-    const row = { points: 215 };
-    mockFetch(() => ({ body: { data: [row], total: 1 } }));
-    assert.deepEqual(
-      await createNHLClient().stats.skaterLeaders({ attribute: 'points' }),
-      [row],
-    );
-  });
+  const unwrapCases: [string, (client: NHLClient) => Promise<unknown>][] = [
+    [
+      'skaterLeaders',
+      (client) => client.stats.skaterLeaders({ attribute: 'points' }),
+    ],
+    [
+      'goalieLeaders',
+      (client) => client.stats.goalieLeaders({ attribute: 'gaa' }),
+    ],
+    ['skaterMilestones', (client) => client.stats.skaterMilestones()],
+    ['goalieMilestones', (client) => client.stats.goalieMilestones()],
+  ];
+
+  for (const [name, call] of unwrapCases) {
+    it(`${name} unwraps data`, async () => {
+      const row = { marker: name };
+      mockFetch(() => ({ body: { data: [row], total: 1 } }));
+      assert.deepEqual(await call(createNHLClient()), [row]);
+    });
+  }
 
   it('goalieMilestones returns [] without data', async () => {
     mockFetch();
