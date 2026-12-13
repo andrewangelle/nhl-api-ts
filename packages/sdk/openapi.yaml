@@ -5524,7 +5524,6 @@ components:
         - typeCode
         - descKey
         - duration
-        - committedByPlayerId
         - eventOwnerTeamId
       properties:
         typeCode:
@@ -5536,6 +5535,7 @@ components:
           type: number
         committedByPlayerId:
           type: number
+          description: Absent for bench penalties (`typeCode` `BEN`), e.g. an unsuccessful challenge
         drawnByPlayerId:
           type: number
           description: Absent for penalties nobody drew, e.g. misconducts
@@ -5557,7 +5557,6 @@ components:
         - timeInPeriod
         - type
         - duration
-        - committedByPlayer
         - teamAbbrev
         - descKey
       properties:
@@ -8207,7 +8206,6 @@ components:
     ShotOnGoalDetails:
       type: object
       required:
-        - shotType
         - shootingPlayerId
         - goalieInNetId
         - eventOwnerTeamId
