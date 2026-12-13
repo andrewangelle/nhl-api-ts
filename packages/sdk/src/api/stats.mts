@@ -79,17 +79,21 @@ export interface TeamSummaryParams {
 export interface SkaterStatsSummaryParams {
   startSeason: Id;
   endSeason: Id;
-  /** Limit results to a franchise. */
+  /** Limit results to a franchise. Ignored when `defaultCayenneExp` is given. */
   franchiseId?: Id;
+  /** 1=Preseason, 2=Regular season (default), 3=Playoffs */
   gameTypeId?: number;
+  /** Aggregate stats across the selected seasons. Defaults to false. */
   aggregate?: boolean;
   /** Custom sort. Defaults to points DESC, gamesPlayed ASC, playerId ASC. */
   sortExpr?: SortExpr[];
+  /** Pagination offset. Defaults to 0. */
   start?: number;
   /** Max results. Defaults to 25. */
   limit?: number;
   /** Base fact filter. Defaults to "gamesPlayed>=1". */
   factCayenneExp?: string;
+  /** Overrides the generated cayenneExp filter entirely, franchise included. */
   defaultCayenneExp?: string;
 }
 
@@ -123,13 +127,21 @@ export interface GoalieStatsSummaryParams<
    * savesByStrength, shootout, startedVsRelieved
    */
   statsType?: Report;
+  /** 1=Preseason, 2=Regular season (default), 3=Playoffs */
   gameTypeId?: number;
+  /** Limit results to a franchise. Ignored when `defaultCayenneExp` is given. */
   franchiseId?: Id;
+  /** Aggregate stats across the selected seasons. Defaults to false. */
   aggregate?: boolean;
+  /** Custom sort. Defaults to the report type's default sort. */
   sortExpr?: SortExpr[];
+  /** Pagination offset. Defaults to 0. */
   start?: number;
+  /** Max results. Defaults to 25. */
   limit?: number;
+  /** Base fact filter. Defaults to none (sent empty). */
   factCayenneExp?: string;
+  /** Overrides the generated cayenneExp filter entirely, franchise included. */
   defaultCayenneExp?: string;
 }
 
@@ -347,14 +359,13 @@ export async function skaterStatsSummary(
 ): Promise<SkaterReportRows['summary'][]> {
   const effectiveSortExpr = defaultSortForSkaterStatsSummary(sortExpr);
 
-  const baseCayenneExp =
-    defaultCayenneExp ??
-    `gameTypeId=${gameTypeId} and seasonId<=${endSeason} and seasonId>=${startSeason}`;
+  const seasonsCayenneExp = `gameTypeId=${gameTypeId} and seasonId<=${endSeason} and seasonId>=${startSeason}`;
 
   const effectiveCayenneExp =
-    !defaultCayenneExp && franchiseId
-      ? `franchiseId=${franchiseId} and ${baseCayenneExp}`
-      : baseCayenneExp;
+    defaultCayenneExp ??
+    (franchiseId
+      ? `franchiseId=${franchiseId} and ${seasonsCayenneExp}`
+      : seasonsCayenneExp);
 
   const queryParams = {
     isAggregate: aggregate,
@@ -456,13 +467,13 @@ export async function goalieStatsSummary<
   const effectiveSortExpr =
     sortExpr && sortExpr.length > 0 ? sortExpr : goalieStatsSorts(report);
 
-  const baseCayenneExp =
-    defaultCayenneExp ??
-    `gameTypeId=${gameTypeId} and seasonId<=${effectiveEndSeason} and seasonId>=${startSeason}`;
+  const seasonsCayenneExp = `gameTypeId=${gameTypeId} and seasonId<=${effectiveEndSeason} and seasonId>=${startSeason}`;
 
-  const effectiveCayenneExp = franchiseId
-    ? `franchiseId=${franchiseId} and ${baseCayenneExp}`
-    : baseCayenneExp;
+  const effectiveCayenneExp =
+    defaultCayenneExp ??
+    (franchiseId
+      ? `franchiseId=${franchiseId} and ${seasonsCayenneExp}`
+      : seasonsCayenneExp);
 
   const queryParams = {
     isAggregate: aggregate,

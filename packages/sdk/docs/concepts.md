@@ -182,7 +182,7 @@ The stats API filters with a `cayenneExp` expression
 
 - The `*Summary` methods build `cayenneExp` from `startSeason`, `endSeason`,
   `gameTypeId` and `franchiseId`. You can replace it entirely with
-  `defaultCayenneExp`.
+  `defaultCayenneExp`, which also drops the `franchiseId` clause.
 - `skaterStatsWithQueryContext` takes a `QueryContext` built from `Filter`
   values by `buildQuery`. See
   [recipes/filter-skater-stats.md](recipes/filter-skater-stats.md).

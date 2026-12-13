@@ -3801,22 +3801,14 @@ function goalieStatsSummary<Report extends keyof GoalieReportRows = 'summary'>(c
 
 // @public (undocumented)
 export interface GoalieStatsSummaryParams<Report extends keyof GoalieReportRows = keyof GoalieReportRows> {
-    // (undocumented)
     aggregate?: boolean;
-    // (undocumented)
     defaultCayenneExp?: string;
     endSeason?: Id;
-    // (undocumented)
     factCayenneExp?: string;
-    // (undocumented)
     franchiseId?: Id;
-    // (undocumented)
     gameTypeId?: number;
-    // (undocumented)
     limit?: number;
-    // (undocumented)
     sortExpr?: SortExpr[];
-    // (undocumented)
     start?: number;
     // (undocumented)
     startSeason: Id;
@@ -8311,19 +8303,15 @@ function skaterStatsSummary(ctx: Context, input: SkaterStatsSummaryParams): Prom
 
 // @public (undocumented)
 export interface SkaterStatsSummaryParams {
-    // (undocumented)
     aggregate?: boolean;
-    // (undocumented)
     defaultCayenneExp?: string;
     // (undocumented)
     endSeason: Id;
     factCayenneExp?: string;
     franchiseId?: Id;
-    // (undocumented)
     gameTypeId?: number;
     limit?: number;
     sortExpr?: SortExpr[];
-    // (undocumented)
     start?: number;
     // (undocumented)
     startSeason: Id;
