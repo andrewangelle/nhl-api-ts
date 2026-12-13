@@ -333,7 +333,7 @@ export async function teamSummary(
     await ctx.get(Endpoint.API_STATS, 'en/team/summary', queryParams)
   ).json();
 
-  return response.data;
+  return response.data ?? [];
 }
 
 /**
@@ -381,7 +381,7 @@ export async function skaterStatsSummary(
     await ctx.get(Endpoint.API_STATS, 'en/skater/summary', queryParams)
   ).json();
 
-  return response.data;
+  return response.data ?? [];
 }
 
 /**

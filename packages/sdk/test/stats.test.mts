@@ -559,4 +559,34 @@ describe('Stats: stats API leaders and milestones', () => {
     mockFetch();
     assert.deepEqual(await createNHLClient().stats.goalieMilestones(), []);
   });
+
+  const summaryCases: [string, (client: NHLClient) => Promise<unknown>][] = [
+    [
+      'teamSummary',
+      (client) =>
+        client.stats.teamSummary({
+          startSeason: 20232024,
+          endSeason: 20232024,
+        }),
+    ],
+    [
+      'skaterStatsSummary',
+      (client) =>
+        client.stats.skaterStatsSummary({
+          startSeason: 20232024,
+          endSeason: 20232024,
+        }),
+    ],
+    [
+      'goalieStatsSummary',
+      (client) => client.stats.goalieStatsSummary({ startSeason: 20232024 }),
+    ],
+  ];
+
+  for (const [name, call] of summaryCases) {
+    it(`${name} returns [] without data`, async () => {
+      mockFetch(() => ({ body: { total: 0 } }));
+      assert.deepEqual(await call(createNHLClient()), []);
+    });
+  }
 });

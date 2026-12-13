@@ -39,7 +39,9 @@ teams and false otherwise, `start` (default 0), `limit` (default 50 for
 teams, 25 otherwise), `factCayenneExp` as given or its default
 (`gamesPlayed>1` teams, `gamesPlayed>=1` skaters, empty for goalies), and
 `sort` the given `sortExpr`, or the default when none or `[]` is given; and
-it returns the response's `data` (the params' JSDoc).
+it returns the response's `data`, or `[]` when the response has none (the
+params' JSDoc; docs/concepts.md, Calling convention: "A stats API
+method that unwraps `data` returns `[]` when the response has none").
 
 A caller who breaks S1 gets rows from the wrong seasons or franchise, or a
 400 from a dangling ` and `; S2, the wrong page or order.
@@ -49,12 +51,11 @@ team and skater default sorts are written out from their JSDoc. The goalie
 default sort comes from the public `goalieStatsSorts`, which the driver
 calls and records, as the filters oracle does with `defaultSortForReport`.
 The driver calls the real methods through `createNHLClient` with a fetch
-stub that records the URL and answers a fixed page.
+stub that records the URL and answers a fixed page, with or without `data`.
 
 Limits: `Id` values are whole numbers and canonical digit strings, and a
 franchise id is positive, because what `franchiseId: 0` should mean is not
-decided. A response without `data` is not generated: what the three owe
-then is not decided (goalies return `[]`, the others `undefined`).
+decided.
 */
 import {
   differs,
@@ -78,7 +79,8 @@ import {
  * method has its own record, so a history never holds a parameter its
  * method doesn't take: teams have no franchiseId or statsType, only teams
  * have isGame, and only goalies may leave endSeason out. Null leaves a
- * parameter out.
+ * parameter out. `withData` picks the stub's answer: the page, or an
+ * envelope without `data`.
  *
  * The generators favor what the laws turn on: a franchise with and without
  * a custom cayenneExp, the empty custom cayenneExp, an omitted goalie
@@ -102,6 +104,7 @@ interface History {
   limit: number | null;
   factCayenneExp: string | null;
   defaultCayenneExp: string | null;
+  withData: boolean;
 }
 
 const SEASONS = [20202021, 20222023, 20232024];
@@ -129,6 +132,7 @@ const GOALIE_REPORTS: GoalieReportType[] = [
 ];
 
 const common = {
+  withData: fc.boolean(),
   startSeason: seasonArb,
   gameTypeId: fc.option(fc.constantFrom(1, 2, 3), { nil: null }),
   aggregate: fc.option(fc.boolean(), { nil: null }),
@@ -200,8 +204,9 @@ interface Expected {
   returned: unknown;
 }
 
-/** The fixed page the fetch stub answers. */
+/** The fixed page the fetch stub answers, and its envelope without data. */
 const PAGE = { data: [{ playerId: 8478402, wins: 1 }], total: 1 };
+const NO_DATA = { total: 0 };
 
 const SORT = {
   team: (aggregate: boolean): SortExpr[] => [
@@ -252,7 +257,7 @@ function model(history: History): Expected {
       sort: sort === null ? null : JSON.stringify(sort),
       cayenneExp: history.defaultCayenneExp ?? generated,
     },
-    returned: PAGE.data,
+    returned: history.withData ? PAGE.data : [],
   };
 }
 
@@ -260,7 +265,7 @@ function model(history: History): Expected {
  * -------------- DRIVER: what actually happens --------------
  *
  * driver makes the call through createNHLClient with a stub fetch that
- * records each URL and answers PAGE, then observes:
+ * records each URL and answers PAGE (or NO_DATA), then observes:
  *   goalieDefaultSort: goalieStatsSorts(report), for goalie calls only.
  *   sent: the request count, path and search params.
  *   returned: what the method returned.
@@ -283,7 +288,7 @@ async function driver(
     const client = createNHLClient({
       fetch: (async (url: string) => {
         urls.push(String(url));
-        return new Response(JSON.stringify(PAGE));
+        return new Response(JSON.stringify(history.withData ? PAGE : NO_DATA));
       }) as typeof fetch,
     });
 
@@ -430,6 +435,7 @@ const STATE = {
   teamAggregate: 'an aggregated team call with the default sort',
   emptySort: 'an empty sortExpr',
   customRequest: 'a custom sort, aggregate, start, limit and fact filter',
+  noData: 'a response without data',
 } as const;
 
 function reached(history: History): string[] {
@@ -469,6 +475,9 @@ function reached(history: History): string[] {
   ) {
     states.push(STATE.customRequest);
   }
+  if (!history.withData) {
+    states.push(STATE.noData);
+  }
   return states;
 }
 
@@ -486,9 +495,15 @@ const SKATER: History = {
   limit: null,
   factCayenneExp: null,
   defaultCayenneExp: null,
+  withData: true,
 };
 
 const constructed = [
+  {
+    name: 'a response without data',
+    enters: [STATE.noData],
+    build: (history: History): History => ({ ...history, withData: false }),
+  },
   {
     name: 'skaters of one franchise',
     enters: [STATE.franchise],
@@ -638,11 +653,11 @@ oracleProperty({
   id: 'stats-summary-request',
   law: {
     statement:
-      'For every summary call, one GET to en/team/summary, en/skater/summary or en/goalie/<statsType or summary>, with isAggregate (default false), isGame (teams only, default false), start (default 0), limit (default 50 teams, 25 otherwise), factCayenneExp as given or gamesPlayed>1 / gamesPlayed>=1 / empty, and sort = sortExpr, or the default when none or [] is given; it returns the response data.',
+      'For every summary call, one GET to en/team/summary, en/skater/summary or en/goalie/<statsType or summary>, with isAggregate (default false), isGame (teams only, default false), start (default 0), limit (default 50 teams, 25 otherwise), factCayenneExp as given or gamesPlayed>1 / gamesPlayed>=1 / empty, and sort = sortExpr, or the default when none or [] is given; it returns the response data, or [] when the response has none.',
     authority:
-      'The TeamSummaryParams, SkaterStatsSummaryParams and GoalieStatsSummaryParams JSDoc; docs/concepts.md, Filtering and sorting.',
+      'The TeamSummaryParams, SkaterStatsSummaryParams and GoalieStatsSummaryParams JSDoc; docs/concepts.md, Filtering and sorting and Calling convention; decision by Andrew Angelle (GitHub andrewangelle), 2026-12-13: the summaries return [] without data, like every stats API envelope.',
     limits:
-      'The goalie default sort is taken from the public goalieStatsSorts, not checked against a table. A response without data is not generated.',
+      'The goalie default sort is taken from the public goalieStatsSorts, not checked against a table.',
   },
   owns: [
     'src/api/stats.mts#teamSummary',
