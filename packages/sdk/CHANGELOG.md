@@ -1,5 +1,18 @@
 # @nhl-api-ts/sdk
 
+## 0.7.1
+
+### Patch Changes
+
+- [#39](https://github.com/andrewangelle/nhl-api-ts/pull/39) [`f7c35a2`](https://github.com/andrewangelle/nhl-api-ts/commit/f7c35a21fa94691d68f46468da3c3858bc9aa99c) Thanks [@andrewangelle](https://github.com/andrewangelle)! - Updated types:
+  
+  **Game center**:
+  
+  The play-by-play types now include more values the API sends:
+  - `situationCode` `'1441'` on `GiveawayPlay`
+  - the penalty `descKey` `'delaying-game-unsuccessful-challenge'` on `PenaltyDetails` and `PenaltyEntry`
+  - the stoppage `reason` `'net-dislodged-defensive-skater'` and the `secondaryReason` `'chlg-hm-goal-interference'` on `StoppageDetails`.
+
 ## 0.7.0
 
 ### Minor Changes
