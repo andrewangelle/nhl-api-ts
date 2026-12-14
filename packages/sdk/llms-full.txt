@@ -4992,7 +4992,7 @@ export interface GiveawayPlay {
     // (undocumented)
     periodDescriptor: PeriodDescriptor;
     // (undocumented)
-    situationCode: OpenUnion<'1551' | '1541' | '1451' | '1331'>;
+    situationCode: OpenUnion<'1551' | '1541' | '1451' | '1331' | '1441'>;
     // (undocumented)
     sortOrder: number;
     // (undocumented)
@@ -6747,7 +6747,7 @@ export interface PastGameResult {
 export interface PenaltyDetails {
     committedByPlayerId?: number;
     // (undocumented)
-    descKey: OpenUnion<'elbowing' | 'holding-obstruction' | 'high-sticking' | 'interference' | 'holding-the-stick' | 'slashing' | 'cross-checking' | 'roughing' | 'holding' | 'hooking' | 'fighting' | 'tripping' | 'instigator' | 'instigator-misconduct'>;
+    descKey: OpenUnion<'elbowing' | 'holding-obstruction' | 'high-sticking' | 'interference' | 'holding-the-stick' | 'slashing' | 'cross-checking' | 'roughing' | 'holding' | 'hooking' | 'fighting' | 'tripping' | 'instigator' | 'instigator-misconduct' | 'delaying-game-unsuccessful-challenge'>;
     drawnByPlayerId?: number;
     // (undocumented)
     duration: number;
@@ -6768,7 +6768,7 @@ export interface PenaltyDetails {
 export interface PenaltyEntry {
     committedByPlayer?: PenaltyPlayer;
     // (undocumented)
-    descKey: OpenUnion<'elbowing' | 'holding-obstruction' | 'high-sticking' | 'interference' | 'holding-the-stick' | 'slashing' | 'cross-checking' | 'roughing' | 'holding' | 'hooking' | 'fighting' | 'tripping' | 'instigator' | 'instigator-misconduct'>;
+    descKey: OpenUnion<'elbowing' | 'holding-obstruction' | 'high-sticking' | 'interference' | 'holding-the-stick' | 'slashing' | 'cross-checking' | 'roughing' | 'holding' | 'hooking' | 'fighting' | 'tripping' | 'instigator' | 'instigator-misconduct' | 'delaying-game-unsuccessful-challenge'>;
     drawnBy?: PenaltyPlayer;
     // (undocumented)
     duration: number;
@@ -11300,9 +11300,9 @@ export interface StatusQueryOptions {
 // @public (undocumented)
 export interface StoppageDetails {
     // (undocumented)
-    reason: OpenUnion<'offside' | 'puck-frozen' | 'puck-in-netting' | 'goalie-stopped-after-sog' | 'puck-in-benches' | 'icing' | 'referee-or-linesman' | 'puck-in-crowd' | 'net-dislodged-offensive-skater' | 'tv-timeout' | 'hand-pass' | 'high-stick' | 'visitor-timeout' | 'objects-on-ice' | 'video-review'>;
+    reason: OpenUnion<'offside' | 'puck-frozen' | 'puck-in-netting' | 'goalie-stopped-after-sog' | 'puck-in-benches' | 'icing' | 'referee-or-linesman' | 'puck-in-crowd' | 'net-dislodged-offensive-skater' | 'tv-timeout' | 'hand-pass' | 'high-stick' | 'visitor-timeout' | 'objects-on-ice' | 'video-review' | 'net-dislodged-defensive-skater'>;
     // (undocumented)
-    secondaryReason?: OpenUnion<'tv-timeout' | 'visitor-timeout' | 'video-review'>;
+    secondaryReason?: OpenUnion<'tv-timeout' | 'visitor-timeout' | 'video-review' | 'chlg-hm-goal-interference'>;
 }
 
 // @public (undocumented)

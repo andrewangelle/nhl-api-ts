@@ -542,7 +542,7 @@ export interface GiveawayPlay {
   periodDescriptor: PeriodDescriptor;
   timeInPeriod: string;
   timeRemaining: string;
-  situationCode: OpenUnion<'1551' | '1541' | '1451' | '1331'>;
+  situationCode: OpenUnion<'1551' | '1541' | '1451' | '1331' | '1441'>;
   homeTeamDefendingSide: OpenUnion<'left' | 'right'>;
   typeCode: number;
   typeDescKey: 'giveaway';
@@ -799,6 +799,7 @@ export interface PenaltyDetails {
     | 'tripping'
     | 'instigator'
     | 'instigator-misconduct'
+    | 'delaying-game-unsuccessful-challenge'
   >;
   duration: number;
   /** Absent for bench penalties (`typeCode` `BEN`), e.g. an unsuccessful challenge */
@@ -839,6 +840,7 @@ export interface PenaltyEntry {
     | 'tripping'
     | 'instigator'
     | 'instigator-misconduct'
+    | 'delaying-game-unsuccessful-challenge'
   >;
 }
 
@@ -1259,9 +1261,13 @@ export interface StoppageDetails {
     | 'visitor-timeout'
     | 'objects-on-ice'
     | 'video-review'
+    | 'net-dislodged-defensive-skater'
   >;
   secondaryReason?: OpenUnion<
-    'tv-timeout' | 'visitor-timeout' | 'video-review'
+    | 'tv-timeout'
+    | 'visitor-timeout'
+    | 'video-review'
+    | 'chlg-hm-goal-interference'
   >;
 }
 

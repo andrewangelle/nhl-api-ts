@@ -3235,7 +3235,7 @@ components:
           type: string
         situationCode:
           type: string
-          description: 'Known values: 1551, 1541, 1451, 1331. Others may appear.'
+          description: 'Known values: 1551, 1541, 1451, 1331, 1441. Others may appear.'
         homeTeamDefendingSide:
           type: string
           description: 'Known values: left, right. Others may appear.'
@@ -5530,7 +5530,7 @@ components:
           type: string
         descKey:
           type: string
-          description: 'Known values: elbowing, holding-obstruction, high-sticking, interference, holding-the-stick, slashing, cross-checking, roughing, holding, hooking, fighting, tripping, instigator, instigator-misconduct. Others may appear.'
+          description: 'Known values: elbowing, holding-obstruction, high-sticking, interference, holding-the-stick, slashing, cross-checking, roughing, holding, hooking, fighting, tripping, instigator, instigator-misconduct, delaying-game-unsuccessful-challenge. Others may appear.'
         duration:
           type: number
         committedByPlayerId:
@@ -5576,7 +5576,7 @@ components:
           $ref: '#/components/schemas/LocalizedString'
         descKey:
           type: string
-          description: 'Known values: elbowing, holding-obstruction, high-sticking, interference, holding-the-stick, slashing, cross-checking, roughing, holding, hooking, fighting, tripping, instigator, instigator-misconduct. Others may appear.'
+          description: 'Known values: elbowing, holding-obstruction, high-sticking, interference, holding-the-stick, slashing, cross-checking, roughing, holding, hooking, fighting, tripping, instigator, instigator-misconduct, delaying-game-unsuccessful-challenge. Others may appear.'
     PenaltyPlay:
       type: object
       required:
@@ -11553,10 +11553,10 @@ components:
       properties:
         reason:
           type: string
-          description: 'Known values: offside, puck-frozen, puck-in-netting, goalie-stopped-after-sog, puck-in-benches, icing, referee-or-linesman, puck-in-crowd, net-dislodged-offensive-skater, tv-timeout, hand-pass, high-stick, visitor-timeout, objects-on-ice, video-review. Others may appear.'
+          description: 'Known values: offside, puck-frozen, puck-in-netting, goalie-stopped-after-sog, puck-in-benches, icing, referee-or-linesman, puck-in-crowd, net-dislodged-offensive-skater, tv-timeout, hand-pass, high-stick, visitor-timeout, objects-on-ice, video-review, net-dislodged-defensive-skater. Others may appear.'
         secondaryReason:
           type: string
-          description: 'Known values: tv-timeout, visitor-timeout, video-review. Others may appear.'
+          description: 'Known values: tv-timeout, visitor-timeout, video-review, chlg-hm-goal-interference. Others may appear.'
     StoppagePlay:
       type: object
       required:
