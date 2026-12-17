@@ -10340,6 +10340,7 @@ components:
         - shootingPctTipIn
         - shootingPctWrapAround
         - shootingPctWrist
+        - shots
         - shotsOnNetBackhand
         - shotsOnNetBat
         - shotsOnNetBetweenLegs
@@ -10432,6 +10433,8 @@ components:
           oneOf:
             - type: number
             - type: 'null'
+        shots:
+          type: number
         shotsOnNetBackhand:
           type: number
         shotsOnNetBat:

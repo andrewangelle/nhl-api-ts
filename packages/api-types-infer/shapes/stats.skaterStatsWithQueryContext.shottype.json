@@ -29,6 +29,7 @@
   "[].shootingPctTipIn": "integer|null",
   "[].shootingPctWrapAround": "null",
   "[].shootingPctWrist": "float|integer|null",
+  "[].shots": "integer?",
   "[].shotsOnNetBackhand": "integer",
   "[].shotsOnNetBat": "integer",
   "[].shotsOnNetBetweenLegs": "integer",

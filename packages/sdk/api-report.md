@@ -8175,6 +8175,8 @@ export interface SkaterShotTypeRow {
     // (undocumented)
     shootingPctWrist: number | null;
     // (undocumented)
+    shots: number;
+    // (undocumented)
     shotsOnNetBackhand: number;
     // (undocumented)
     shotsOnNetBat: number;
