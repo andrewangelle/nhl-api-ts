@@ -148,7 +148,7 @@ describe('cli', () => {
       isGame: 'false',
       start: '0',
       limit: '5',
-      factCayenneExp: 'gamesPlayed>1',
+      factCayenneExp: 'gamesPlayed>=1',
       sort: '[{"property":"wins","direction":"DESC"}]',
       cayenneExp: 'gameTypeId=3 and seasonId<=20232024 and seasonId>=20202021',
     });

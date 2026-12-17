@@ -37,7 +37,7 @@ S2, the request: for every call, one GET to `en/team/summary`,
 `isAggregate` the given flag (default false), `isGame` the given flag for
 teams and false otherwise, `start` (default 0), `limit` (default 50 for
 teams, 25 otherwise), `factCayenneExp` as given or its default
-(`gamesPlayed>1` teams, `gamesPlayed>=1` skaters, empty for goalies), and
+(`gamesPlayed>=1` teams and skaters, empty for goalies), and
 `sort` the given `sortExpr`, or the default when none or `[]` is given; and
 it returns the response's `data`, or `[]` when the response has none (the
 params' JSDoc; docs/concepts.md, Calling convention: "A stats API
@@ -149,7 +149,7 @@ const common = {
   start: fc.option(fc.nat(500), { nil: null }),
   limit: fc.option(fc.constantFrom(-1, 1, 25, 50, 100), { nil: null }),
   factCayenneExp: fc.option(
-    fc.constantFrom('gamesPlayed>=5', 'gamesPlayed>1', ''),
+    fc.constantFrom('gamesPlayed>=5', 'gamesPlayed>=2', ''),
     { nil: null },
   ),
   defaultCayenneExp: fc.option(
@@ -252,8 +252,7 @@ function model(history: History): Expected {
       start: String(history.start ?? 0),
       limit: String(history.limit ?? (isTeam ? 50 : 25)),
       factCayenneExp:
-        history.factCayenneExp ??
-        (isTeam ? 'gamesPlayed>1' : isGoalie ? '' : 'gamesPlayed>=1'),
+        history.factCayenneExp ?? (isGoalie ? '' : 'gamesPlayed>=1'),
       sort: sort === null ? null : JSON.stringify(sort),
       cayenneExp: history.defaultCayenneExp ?? generated,
     },
@@ -653,7 +652,7 @@ oracleProperty({
   id: 'stats-summary-request',
   law: {
     statement:
-      'For every summary call, one GET to en/team/summary, en/skater/summary or en/goalie/<statsType or summary>, with isAggregate (default false), isGame (teams only, default false), start (default 0), limit (default 50 teams, 25 otherwise), factCayenneExp as given or gamesPlayed>1 / gamesPlayed>=1 / empty, and sort = sortExpr, or the default when none or [] is given; it returns the response data, or [] when the response has none.',
+      'For every summary call, one GET to en/team/summary, en/skater/summary or en/goalie/<statsType or summary>, with isAggregate (default false), isGame (teams only, default false), start (default 0), limit (default 50 teams, 25 otherwise), factCayenneExp as given or gamesPlayed>=1 (teams, skaters) / empty (goalies), and sort = sortExpr, or the default when none or [] is given; it returns the response data, or [] when the response has none.',
     authority:
       'The TeamSummaryParams, SkaterStatsSummaryParams and GoalieStatsSummaryParams JSDoc; docs/concepts.md, Filtering and sorting and Calling convention; decision by Andrew Angelle (GitHub andrewangelle), 2026-12-13: the summaries return [] without data, like every stats API envelope.',
     limits:

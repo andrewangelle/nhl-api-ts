@@ -418,7 +418,7 @@ export const MODULES: ModuleSpec[] = [
           sortExpr,
           start,
           limit('50'),
-          factCayenneExp('gamesPlayed>1'),
+          factCayenneExp('gamesPlayed>=1'),
           defaultCayenneExp,
         ],
         run: (client, values) => client.stats.teamSummary(values),

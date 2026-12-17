@@ -645,6 +645,12 @@ exception message, e.g.
 **Fix:** read the appended message, then fix the expression or the sort
 property. Property names match the field names in the report's `data` rows.
 
+The stats API also validates the request before it runs it and rejects it with
+a short code, e.g. `Unsupported request (FACT_FILTER)`. `FACT_FILTER` means
+the `factCayenneExp` uses a comparison the API no longer accepts: write
+`gamesPlayed>=2`, not `gamesPlayed>1`. `SORT` means a sort property the API
+doesn't allow for that report.
+
 ### `UnauthorizedException` (401)
 
 **Cause:** not expected. The NHL API is public. It can show up if a proxy or
