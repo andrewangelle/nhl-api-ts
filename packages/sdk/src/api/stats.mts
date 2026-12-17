@@ -70,7 +70,7 @@ export interface TeamSummaryParams {
   start?: number;
   /** Max results. Defaults to 50. */
   limit?: number;
-  /** Base fact filter. Defaults to "gamesPlayed>1". */
+  /** Base fact filter. Defaults to "gamesPlayed>=1". */
   factCayenneExp?: string;
   /** Overrides the generated cayenneExp filter entirely. */
   defaultCayenneExp?: string;
@@ -309,7 +309,7 @@ export async function teamSummary(
     sortExpr,
     start = 0,
     limit = 50,
-    factCayenneExp = 'gamesPlayed>1',
+    factCayenneExp = 'gamesPlayed>=1',
     defaultCayenneExp,
   }: TeamSummaryParams,
 ): Promise<TeamSummaryRow[]> {
