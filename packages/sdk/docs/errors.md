@@ -143,6 +143,7 @@ valid.
 | ----------------------------------------------- | ----------------------------- | --------------------------------------------- |
 | `Invalid date format. Please use YYYY-MM-DD.`   | `schedule.dailySchedule`, `normalizeDate` | Pass a real calendar date, e.g. `2024-10-09`. `2024-02-30` is rejected. |
 | `Invalid Season Id <season>`                    | `standings.leagueStandings({ season })` | The season is not in `standings.seasonStandingManifest()`. Use `YYYYYYYY`, e.g. `20222023`. |
+| `Leaders need a season, e.g. season: 20232024.` | `stats.skaterLeaders`, `stats.goalieLeaders` | Pass a season in `YYYYYYYY` format. The leaders endpoints have no all-time or current mode. |
 
 Other date parameters (`weeklySchedule`, `dailyScores`, `calendarSchedule`, ...)
 are **not** validated. A bad value reaches the API and usually comes back as a

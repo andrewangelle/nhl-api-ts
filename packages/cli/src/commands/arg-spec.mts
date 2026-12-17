@@ -134,9 +134,13 @@ export const seasonGameType: ArgSpec = {
   default: '2',
 };
 
-export const allTimeSeason: ArgSpec = {
-  ...season,
-  description: `${season.description}. Defaults to every season`,
+export const leadersSeason: ArgSpec = required(season);
+
+export const leadersGameType: ArgSpec = {
+  name: 'gameType',
+  type: 'int',
+  description: '2=Regular season, 3=Playoffs',
+  default: '2',
 };
 
 export function leaderCategories(choices: readonly string[]): ArgSpec {

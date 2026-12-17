@@ -522,32 +522,27 @@ export async function buildSamples(): Promise<Sample[]> {
     );
   }
 
-  for (const attribute of [
-    'points',
-    'goals',
-    'assists',
-    'gamesPlayed',
-  ] as const) {
-    add('stats.skaterLeaders', { attribute, season: 'all' }, (client) =>
-      client.stats.skaterLeaders({ attribute }),
-    );
-    add('stats.skaterLeaders', { attribute, season: '20232024' }, (client) =>
-      client.stats.skaterLeaders({ attribute, season: 20232024 }),
-    );
-  }
-  for (const attribute of [
-    'gaa',
-    'savePctg',
-    'shutouts',
-    'timeOnIce',
-    'gamesPlayed',
-  ] as const) {
-    add('stats.goalieLeaders', { attribute, season: 'all' }, (client) =>
-      client.stats.goalieLeaders({ attribute }),
-    );
-    add('stats.goalieLeaders', { attribute, season: '20232024' }, (client) =>
-      client.stats.goalieLeaders({ attribute, season: 20232024 }),
-    );
+  const leadersVariants = [
+    ['regular', { season: 20232024, gameType: 2 }],
+    ['playoffs', { season: 20232024, gameType: 3 }],
+    ['legacy', { season: 19992000, gameType: 2 }],
+  ] as const;
+  for (const [variant, params] of leadersVariants) {
+    for (const attribute of [
+      'points',
+      'goals',
+      'assists',
+      'gamesPlayed',
+    ] as const) {
+      add('stats.skaterLeaders', { attribute, variant }, (client) =>
+        client.stats.skaterLeaders({ attribute, ...params }),
+      );
+    }
+    for (const attribute of ['gaa', 'savePctg', 'shutouts'] as const) {
+      add('stats.goalieLeaders', { attribute, variant }, (client) =>
+        client.stats.goalieLeaders({ attribute, ...params }),
+      );
+    }
   }
   add('stats.skaterMilestones', {}, (client) =>
     client.stats.skaterMilestones(),
@@ -664,6 +659,16 @@ export async function buildSamples(): Promise<Sample[]> {
     'teamSkatingSpeedDetail',
   ] as const;
 
+  // Buffalo missed the 2023-24 playoffs, so its edge playoff pages are 404s.
+  function edgeTeams(variant: string) {
+    return (
+      [
+        ['BUF', BUF_ID],
+        ['TOR', TOR_ID],
+      ] as const
+    ).filter(([team]) => !(team === 'BUF' && variant === 'playoffs'));
+  }
+
   for (const [variant, params] of Object.entries(seasonVariants)) {
     for (const method of skaterEdge) {
       add(`edge.${method}`, { player: 'skater', variant }, (client) =>
@@ -677,10 +682,7 @@ export async function buildSamples(): Promise<Sample[]> {
       );
     }
 
-    for (const [team, teamId] of [
-      ['BUF', BUF_ID],
-      ['TOR', TOR_ID],
-    ] as const) {
+    for (const [team, teamId] of edgeTeams(variant)) {
       for (const method of teamEdge) {
         add(`edge.${method}`, { team, variant }, (client) =>
           client.edge[method]({ teamId, ...params }),
@@ -702,10 +704,7 @@ export async function buildSamples(): Promise<Sample[]> {
   }
 
   for (const [variant, params] of Object.entries(seasonVariants)) {
-    for (const [team, teamId] of [
-      ['BUF', BUF_ID],
-      ['TOR', TOR_ID],
-    ] as const) {
+    for (const [team, teamId] of edgeTeams(variant)) {
       add('edge.teamComparison', { team, variant }, (client) =>
         client.edge.teamComparison({ teamId, ...params }),
       );

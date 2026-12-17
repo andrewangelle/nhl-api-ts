@@ -1285,8 +1285,7 @@ export interface SkaterGamesPlayedLeaderRow {
 export interface GoalieGaaLeaderRow {
   player: StatsPlayer;
   team: StatsLeaderTeam;
-  /** `null` in every all-time row (no minimum games), set when filtered to a season */
-  gaa: number | null;
+  gaa: number;
 }
 
 export interface GoalieSavePctgLeaderRow {
@@ -1299,19 +1298,6 @@ export interface GoalieShutoutsLeaderRow {
   player: StatsPlayer;
   team: StatsLeaderTeam;
   shutouts: number;
-}
-
-export interface GoalieTimeOnIceLeaderRow {
-  player: StatsPlayer;
-  team: StatsLeaderTeam;
-  /** Seconds */
-  timeOnIce: number;
-}
-
-export interface GoalieGamesPlayedLeaderRow {
-  player: StatsPlayer;
-  team: StatsLeaderTeam;
-  gamesPlayed: number;
 }
 
 /** Row type of `stats.skaterLeaders` for each `attribute`. */
@@ -1327,8 +1313,6 @@ export interface GoalieLeaderRows {
   gaa: GoalieGaaLeaderRow;
   savePctg: GoalieSavePctgLeaderRow;
   shutouts: GoalieShutoutsLeaderRow;
-  timeOnIce: GoalieTimeOnIceLeaderRow;
-  gamesPlayed: GoalieGamesPlayedLeaderRow;
 }
 
 /** A career milestone an active skater is approaching. */

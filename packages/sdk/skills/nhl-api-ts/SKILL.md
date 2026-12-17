@@ -37,7 +37,7 @@ npx @nhl-api-ts/cli <module> <command> --help
 | A player's career totals or bio            | `stats.playerCareerStats({ playerId })`                              |
 | A player's game-by-game log                | `stats.playerGameLog({ playerId, seasonId?, gameType? })`            |
 | League leaders (goals, points, wins, ...)  | `stats.skaterStatsLeaders` / `goalieStatsLeaders({ categories?, limit? })`, keyed by category |
-| All-time single-season records (top 10)    | `stats.skaterLeaders` / `goalieLeaders({ attribute, season? })` (stats API; all time without `season`) |
+| Season top 10 for a stat (stats API)       | `stats.skaterLeaders` / `goalieLeaders({ attribute, season, gameType? })` |
 | Find a player id by name                   | `players.playerSearch({ name: 'matthews', teamId?, position? })` returns `{ data, total }`, 5 rows per page |
 | A team's player stats for a season         | `stats.clubStats({ teamAbbr, season?, gameType? })` returns `{ skaters, goalies }` |
 | Leaderboards, filtered skater stats        | `stats.skaterStatsWithQueryContext` + `buildQuery`/`filter.*` (see below) |

@@ -2,7 +2,6 @@ import type { NHLClient } from '@nhl-api-ts/sdk';
 import { SKATER_REPORT_TYPES } from '@nhl-api-ts/sdk';
 import type { ArgSpec } from '#src/commands/arg-spec.mjs';
 import {
-  allTimeSeason,
   apiSleepRate,
   buildQueryContext,
   currentSeason,
@@ -21,6 +20,8 @@ import {
   gameTypeId,
   leaderCategories,
   leaderLimit,
+  leadersGameType,
+  leadersSeason,
   limit,
   nowSeason,
   playerId,
@@ -527,8 +528,7 @@ export const MODULES: ModuleSpec[] = [
       },
       {
         name: 'skater-leaders',
-        description:
-          'Top 10 single-season skater records for a stat (stats API)',
+        description: 'Top 10 skaters of a season for a stat (stats API)',
         args: [
           required({
             name: 'attribute',
@@ -536,28 +536,23 @@ export const MODULES: ModuleSpec[] = [
             description: 'Stat to rank by',
             choices: ['points', 'goals', 'assists', 'gamesPlayed'],
           }),
-          allTimeSeason,
+          leadersSeason,
+          leadersGameType,
         ],
         run: (client, values) => client.stats.skaterLeaders(values),
       },
       {
         name: 'goalie-leaders',
-        description:
-          'Top 10 single-season goalie records for a stat (stats API)',
+        description: 'Top 10 goalies of a season for a stat (stats API)',
         args: [
           required({
             name: 'attribute',
             type: 'string',
             description: 'Stat to rank by',
-            choices: [
-              'gaa',
-              'savePctg',
-              'shutouts',
-              'timeOnIce',
-              'gamesPlayed',
-            ],
+            choices: ['gaa', 'savePctg', 'shutouts'],
           }),
-          allTimeSeason,
+          leadersSeason,
+          leadersGameType,
         ],
         run: (client, values) => client.stats.goalieLeaders(values),
       },

@@ -487,32 +487,23 @@ describe('Stats response types', () => {
 describe('Stats: stats API leaders and milestones', () => {
   const cases: [string, (client: NHLClient) => Promise<unknown>, string][] = [
     [
-      'skaterLeaders without a filter',
-      (client) => client.stats.skaterLeaders({ attribute: 'points' }),
-      'en/leaders/skaters/points',
-    ],
-    [
       'skaterLeaders with season',
       (client) =>
         client.stats.skaterLeaders({
           attribute: 'goals',
           season: 20232024,
         }),
-      'en/leaders/skaters/goals?cayenneExp=season%3D20232024',
+      'en/leaders/skaters/goals?cayenneExp=season%3D20232024+and+gameType%3D2',
     ],
     [
-      'goalieLeaders without a filter',
-      (client) => client.stats.goalieLeaders({ attribute: 'gaa' }),
-      'en/leaders/goalies/gaa',
-    ],
-    [
-      'goalieLeaders with season',
+      'goalieLeaders with season and gameType',
       (client) =>
         client.stats.goalieLeaders({
           attribute: 'savePctg',
           season: '20232024',
+          gameType: 3,
         }),
-      'en/leaders/goalies/savePctg?cayenneExp=season%3D20232024',
+      'en/leaders/goalies/savePctg?cayenneExp=season%3D20232024+and+gameType%3D3',
     ],
     [
       'skaterMilestones',
@@ -534,14 +525,54 @@ describe('Stats: stats API leaders and milestones', () => {
     });
   }
 
+  const missingSeasons: [string, unknown][] = [
+    ['omitted', undefined],
+    ['null', null],
+    ['empty', ''],
+  ];
+
+  for (const [label, season] of missingSeasons) {
+    it(`leaders reject a ${label} season before any request`, async () => {
+      const fetchSpy = mockFetch();
+      const client = createNHLClient();
+      const params = { season } as unknown as { season: number };
+      await assert.rejects(
+        client.stats.skaterLeaders({ attribute: 'points', ...params }),
+        RangeError,
+      );
+      await assert.rejects(
+        client.stats.goalieLeaders({ attribute: 'gaa', ...params }),
+        RangeError,
+      );
+      assert.deepEqual(calledUrls(fetchSpy), []);
+    });
+  }
+
+  it('leaders reject mismatched parameters at compile time', async () => {
+    mockFetch();
+    const client = createNHLClient();
+    await assert.rejects(
+      // @ts-expect-error season is required
+      client.stats.skaterLeaders({ attribute: 'points' }),
+      RangeError,
+    );
+    await client.stats.goalieLeaders({
+      // @ts-expect-error the API no longer ranks goalies by timeOnIce
+      attribute: 'timeOnIce',
+      season: 20232024,
+    });
+  });
+
   const unwrapCases: [string, (client: NHLClient) => Promise<unknown>][] = [
     [
       'skaterLeaders',
-      (client) => client.stats.skaterLeaders({ attribute: 'points' }),
+      (client) =>
+        client.stats.skaterLeaders({ attribute: 'points', season: 20232024 }),
     ],
     [
       'goalieLeaders',
-      (client) => client.stats.goalieLeaders({ attribute: 'gaa' }),
+      (client) =>
+        client.stats.goalieLeaders({ attribute: 'gaa', season: 20232024 }),
     ],
     ['skaterMilestones', (client) => client.stats.skaterMilestones()],
     ['goalieMilestones', (client) => client.stats.goalieMilestones()],

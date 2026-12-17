@@ -44,8 +44,8 @@ samples with that argument and group by the tag:
 
 ```ts
 // samples.mts
-add('stats.skaterLeaders', { attribute, season: 'all' }, (client) =>
-  client.stats.skaterLeaders({ attribute }),
+add('stats.skaterLeaders', { attribute, variant: 'regular' }, (client) =>
+  client.stats.skaterLeaders({ attribute, season: 20232024, gameType: 2 }),
 );
 
 // specs.mts

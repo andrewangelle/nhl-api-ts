@@ -493,10 +493,12 @@ export async function goalieStatsSummary<
 }
 
 export interface StatsApiLeadersParams<Attribute extends string> {
-  /** Stat to rank by. An unknown attribute is a 500, not a 404. */
+  /** Stat to rank by. An unknown attribute is a 400 (`Unsupported attribute for leaders`), not a 404. */
   attribute: Attribute;
-  /** Season in YYYYYYYY format, e.g. 20232024. Defaults to every season on record. */
-  season?: Id;
+  /** Season in YYYYYYYY format, e.g. 20232024. Required: the leaders endpoints have no all-time or current mode. */
+  season: Id;
+  /** 2 = regular season (default), 3 = playoffs. 1 (preseason) returns no rows. */
+  gameType?: number;
 }
 
 async function getStatsData<Row>(
@@ -511,30 +513,31 @@ async function getStatsData<Row>(
 }
 
 /**
- * The leaders endpoints only filter on `season` (`seasonId`, `gameTypeId` and
- * the other report columns are a 400), so the SDK builds the filter itself.
+ * The leaders endpoints need exactly one `season` and one `gameType` (each
+ * alone is a 400, and `seasonId`, `gameTypeId` and the other report columns
+ * are a 400), so the SDK builds the filter itself.
  */
 function getStatsLeaders<Row>(
   ctx: Context,
   group: 'skaters' | 'goalies',
-  { attribute, season }: StatsApiLeadersParams<string>,
+  { attribute, season, gameType }: StatsApiLeadersParams<string>,
 ): Promise<Row[]> {
-  return getStatsData(
-    ctx,
-    `en/leaders/${group}/${attribute}`,
-    season === undefined || season === null
-      ? undefined
-      : { cayenneExp: `season=${season}` },
-  );
+  if (season === undefined || season === null || season === '') {
+    throw new RangeError('Leaders need a season, e.g. season: 20232024.');
+  }
+  return getStatsData(ctx, `en/leaders/${group}/${attribute}`, {
+    cayenneExp: `season=${season} and gameType=${gameType ?? 2}`,
+  });
 }
 
 /**
- * Gets the top 10 single-season skater records for an attribute, e.g.
- * Gretzky's 215 points, or the top 10 of one season.
+ * Gets the top 10 skaters of one season for an attribute.
  *
  * @param params.attribute points, goals, assists or gamesPlayed (case-sensitive)
- * @param params.season Season in YYYYYYYY format, e.g. 20232024. Defaults to every season.
- * @example https://api.nhle.com/stats/rest/en/leaders/skaters/points?cayenneExp=season=20232024
+ * @param params.season Season in YYYYYYYY format, e.g. 20232024. Required.
+ * @param params.gameType 2 = regular season (default), 3 = playoffs
+ * @throws RangeError When season is missing
+ * @example https://api.nhle.com/stats/rest/en/leaders/skaters/points?cayenneExp=season=20232024 and gameType=2
  */
 export async function skaterLeaders<Attribute extends keyof SkaterLeaderRows>(
   ctx: Context,
@@ -544,13 +547,15 @@ export async function skaterLeaders<Attribute extends keyof SkaterLeaderRows>(
 }
 
 /**
- * Gets the top 10 single-season goalie records for an attribute, or the top
- * 10 of one season. There is no minimum games played, so `gaa` / `savePctg`
- * leaders are goalies with a few minutes.
+ * Gets the top 10 goalies of one season for an attribute. There is no
+ * minimum games played, so `gaa` / `savePctg` leaders are goalies with a few
+ * minutes.
  *
- * @param params.attribute gaa, savePctg, shutouts, timeOnIce or gamesPlayed (case-sensitive)
- * @param params.season Season in YYYYYYYY format, e.g. 20232024. Defaults to every season.
- * @example https://api.nhle.com/stats/rest/en/leaders/goalies/gaa?cayenneExp=season=20232024
+ * @param params.attribute gaa, savePctg or shutouts (case-sensitive)
+ * @param params.season Season in YYYYYYYY format, e.g. 20232024. Required.
+ * @param params.gameType 2 = regular season (default), 3 = playoffs
+ * @throws RangeError When season is missing
+ * @example https://api.nhle.com/stats/rest/en/leaders/goalies/gaa?cayenneExp=season=20232024 and gameType=2
  */
 export async function goalieLeaders<Attribute extends keyof GoalieLeaderRows>(
   ctx: Context,
