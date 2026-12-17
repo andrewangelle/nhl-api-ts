@@ -125,8 +125,8 @@ optional.
 - `skaterStatsSummary({ startSeason, endSeason, [franchiseId], [gameTypeId], [aggregate], [sortExpr], [start], [limit], [factCayenneExp], [defaultCayenneExp] })`
 - `skaterStatsWithQueryContext({ queryContext, reportType, [sortExpr], [aggregate], [start], [limit] })`
 - `goalieStatsSummary({ startSeason, [endSeason], [statsType], [gameTypeId], [franchiseId], [aggregate], [sortExpr], [start], [limit], [factCayenneExp], [defaultCayenneExp] })`
-- `skaterLeaders({ attribute, [season] })` — top 10 single-season records, all time or for one `season`; `attribute` is `points`, `goals`, `assists` or `gamesPlayed`
-- `goalieLeaders({ attribute, [season] })` — same, for `gaa`, `savePctg`, `shutouts`, `timeOnIce` or `gamesPlayed`. `gaa` / `savePctg` have no minimum games, so the top rows are goalies with a few minutes played (all-time `gaa` is `null`)
+- `skaterLeaders({ attribute, season, [gameType] })` — top 10 of one season (`gameType` 2 by default, 3 for playoffs); `attribute` is `points`, `goals`, `assists` or `gamesPlayed`
+- `goalieLeaders({ attribute, season, [gameType] })` — same, for `gaa`, `savePctg` or `shutouts`. `gaa` / `savePctg` have no minimum games, so the top rows are goalies with a few minutes played
 - `skaterMilestones()`, `goalieMilestones()` — career milestones active players are approaching
 
 ### edge

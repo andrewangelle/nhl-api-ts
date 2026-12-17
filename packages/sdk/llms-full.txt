@@ -142,8 +142,8 @@ optional.
 - `skaterStatsSummary({ startSeason, endSeason, [franchiseId], [gameTypeId], [aggregate], [sortExpr], [start], [limit], [factCayenneExp], [defaultCayenneExp] })`
 - `skaterStatsWithQueryContext({ queryContext, reportType, [sortExpr], [aggregate], [start], [limit] })`
 - `goalieStatsSummary({ startSeason, [endSeason], [statsType], [gameTypeId], [franchiseId], [aggregate], [sortExpr], [start], [limit], [factCayenneExp], [defaultCayenneExp] })`
-- `skaterLeaders({ attribute, [season] })` — top 10 single-season records, all time or for one `season`; `attribute` is `points`, `goals`, `assists` or `gamesPlayed`
-- `goalieLeaders({ attribute, [season] })` — same, for `gaa`, `savePctg`, `shutouts`, `timeOnIce` or `gamesPlayed`. `gaa` / `savePctg` have no minimum games, so the top rows are goalies with a few minutes played (all-time `gaa` is `null`)
+- `skaterLeaders({ attribute, season, [gameType] })` — top 10 of one season (`gameType` 2 by default, 3 for playoffs); `attribute` is `points`, `goals`, `assists` or `gamesPlayed`
+- `goalieLeaders({ attribute, season, [gameType] })` — same, for `gaa`, `savePctg` or `shutouts`. `gaa` / `savePctg` have no minimum games, so the top rows are goalies with a few minutes played
 - `skaterMilestones()`, `goalieMilestones()` — career milestones active players are approaching
 
 ### edge
@@ -717,6 +717,7 @@ valid.
 | ----------------------------------------------- | ----------------------------- | --------------------------------------------- |
 | `Invalid date format. Please use YYYY-MM-DD.`   | `schedule.dailySchedule`, `normalizeDate` | Pass a real calendar date, e.g. `2024-10-09`. `2024-02-30` is rejected. |
 | `Invalid Season Id <season>`                    | `standings.leagueStandings({ season })` | The season is not in `standings.seasonStandingManifest()`. Use `YYYYYYYY`, e.g. `20222023`. |
+| `Leaders need a season, e.g. season: 20232024.` | `stats.skaterLeaders`, `stats.goalieLeaders` | Pass a season in `YYYYYYYY` format. The leaders endpoints have no all-time or current mode. |
 
 Other date parameters (`weeklySchedule`, `dailyScores`, `calendarSchedule`, ...)
 are **not** validated. A bad value reaches the API and usually comes back as a
@@ -1146,7 +1147,7 @@ npx @nhl-api-ts/cli <module> <command> --help
 | A player's career totals or bio            | `stats.playerCareerStats({ playerId })`                              |
 | A player's game-by-game log                | `stats.playerGameLog({ playerId, seasonId?, gameType? })`            |
 | League leaders (goals, points, wins, ...)  | `stats.skaterStatsLeaders` / `goalieStatsLeaders({ categories?, limit? })`, keyed by category |
-| All-time single-season records (top 10)    | `stats.skaterLeaders` / `goalieLeaders({ attribute, season? })` (stats API; all time without `season`) |
+| Season top 10 for a stat (stats API)       | `stats.skaterLeaders` / `goalieLeaders({ attribute, season, gameType? })` |
 | Find a player id by name                   | `players.playerSearch({ name: 'matthews', teamId?, position? })` returns `{ data, total }`, 5 rows per page |
 | A team's player stats for a season         | `stats.clubStats({ teamAbbr, season?, gameType? })` returns `{ skaters, goalies }` |
 | Leaderboards, filtered skater stats        | `stats.skaterStatsWithQueryContext` + `buildQuery`/`filter.*` (see below) |
@@ -5460,17 +5461,8 @@ export interface GoalieDetailStats {
 
 // @public (undocumented)
 export interface GoalieGaaLeaderRow {
-    gaa: number | null;
     // (undocumented)
-    player: StatsPlayer;
-    // (undocumented)
-    team: StatsLeaderTeam;
-}
-
-// @public (undocumented)
-export interface GoalieGamesPlayedLeaderRow {
-    // (undocumented)
-    gamesPlayed: number;
+    gaa: number;
     // (undocumented)
     player: StatsPlayer;
     // (undocumented)
@@ -5542,13 +5534,9 @@ export interface GoalieLeaderRows {
     // (undocumented)
     gaa: GoalieGaaLeaderRow;
     // (undocumented)
-    gamesPlayed: GoalieGamesPlayedLeaderRow;
-    // (undocumented)
     savePctg: GoalieSavePctgLeaderRow;
     // (undocumented)
     shutouts: GoalieShutoutsLeaderRow;
-    // (undocumented)
-    timeOnIce: GoalieTimeOnIceLeaderRow;
 }
 
 // @public
@@ -6099,15 +6087,6 @@ export interface GoalieTeamTotals {
     savePctg: number;
     // (undocumented)
     shutouts: number;
-}
-
-// @public (undocumented)
-export interface GoalieTimeOnIceLeaderRow {
-    // (undocumented)
-    player: StatsPlayer;
-    // (undocumented)
-    team: StatsLeaderTeam;
-    timeOnIce: number;
 }
 
 // @public (undocumented)
@@ -11133,7 +11112,8 @@ const statsApi: {
 // @public (undocumented)
 export interface StatsApiLeadersParams<Attribute extends string> {
     attribute: Attribute;
-    season?: Id;
+    gameType?: number;
+    season: Id;
 }
 
 // @public

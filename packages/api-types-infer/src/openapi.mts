@@ -571,7 +571,7 @@ const RESPONSES: Record<string, { description: string; schema: Schema }> = {
   },
   SkaterLeaders: {
     description:
-      'Top 10 single-season skater records; the stat key is `attribute`.',
+      'Top 10 skaters of one season and game type; the stat key is `attribute`.',
     schema: {
       type: 'object',
       required: ['data', 'total'],
@@ -591,7 +591,7 @@ const RESPONSES: Record<string, { description: string; schema: Schema }> = {
   },
   GoalieLeaders: {
     description:
-      'Top 10 single-season goalie records; the stat key is `attribute`.',
+      'Top 10 goalies of one season and game type; the stat key is `attribute`.',
     schema: {
       type: 'object',
       required: ['data', 'total'],
@@ -602,8 +602,6 @@ const RESPONSES: Record<string, { description: string; schema: Schema }> = {
             'GoalieGaaLeaderRow',
             'GoalieSavePctgLeaderRow',
             'GoalieShutoutsLeaderRow',
-            'GoalieTimeOnIceLeaderRow',
-            'GoalieGamesPlayedLeaderRow',
           ]),
         },
         total: { type: 'integer' },

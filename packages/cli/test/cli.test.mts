@@ -183,6 +183,34 @@ describe('cli', () => {
     ]);
   });
 
+  it('leaders commands send the season and game type', async () => {
+    const regular = await run(
+      ['stats', 'skater-leaders', 'points', '20232024'],
+      () => ({ body: { data: [] } }),
+    );
+    assert.equal(regular.code, 0);
+    assert.deepEqual(queryOf(regular.urls[0]), {
+      cayenneExp: 'season=20232024 and gameType=2',
+    });
+    const playoffs = await run(
+      [
+        'stats',
+        'goalie-leaders',
+        '--attribute',
+        'gaa',
+        '--season',
+        '20232024',
+        '--game-type',
+        '3',
+      ],
+      () => ({ body: { data: [] } }),
+    );
+    assert.equal(playoffs.code, 0);
+    assert.deepEqual(playoffs.urls, [
+      'https://api.nhle.com/stats/rest/en/leaders/goalies/gaa?cayenneExp=season%3D20232024+and+gameType%3D3',
+    ]);
+  });
+
   it('builds a query context from filter flags', async () => {
     const { code, urls } = await run(
       [
@@ -319,6 +347,14 @@ describe('cli', () => {
     [['teams', 'nope'], /unknown command 'nope'/],
     [['game-center', 'boxscore'], /missing required argument: <game-id>/],
     [['game-center', 'boxscore', '1', '2'], /unexpected argument '2'/],
+    [
+      ['stats', 'goalie-leaders', '--attribute', 'gaa'],
+      /missing required argument: <season>/,
+    ],
+    [
+      ['stats', 'goalie-leaders', 'timeOnIce', '20232024'],
+      /--attribute must be one of/,
+    ],
     [['game-center', 'boxscore', '1', '--bogus'], /Unknown option '--bogus'/],
     [
       ['stats', 'team-summary', '1', '2', '--limit', 'ten'],

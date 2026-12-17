@@ -3923,22 +3923,6 @@ components:
         team:
           $ref: '#/components/schemas/StatsLeaderTeam'
         gaa:
-          oneOf:
-            - type: number
-            - type: 'null'
-          description: '`null` in every all-time row (no minimum games), set when filtered to a season'
-    GoalieGamesPlayedLeaderRow:
-      type: object
-      required:
-        - player
-        - team
-        - gamesPlayed
-      properties:
-        player:
-          $ref: '#/components/schemas/StatsPlayer'
-        team:
-          $ref: '#/components/schemas/StatsLeaderTeam'
-        gamesPlayed:
           type: number
     GoalieLanding:
       type: object
@@ -4764,20 +4748,6 @@ components:
           type: number
         gamesPlayed:
           type: number
-    GoalieTimeOnIceLeaderRow:
-      type: object
-      required:
-        - player
-        - team
-        - timeOnIce
-      properties:
-        player:
-          $ref: '#/components/schemas/StatsPlayer'
-        team:
-          $ref: '#/components/schemas/StatsLeaderTeam'
-        timeOnIce:
-          type: number
-          description: Seconds
     GoalPlay:
       type: object
       required:
@@ -13972,7 +13942,7 @@ components:
               total:
                 type: integer
     SkaterLeaders:
-      description: Top 10 single-season skater records; the stat key is `attribute`.
+      description: Top 10 skaters of one season and game type; the stat key is `attribute`.
       content:
         application/json:
           schema:
@@ -13992,7 +13962,7 @@ components:
               total:
                 type: integer
     GoalieLeaders:
-      description: Top 10 single-season goalie records; the stat key is `attribute`.
+      description: Top 10 goalies of one season and game type; the stat key is `attribute`.
       content:
         application/json:
           schema:
@@ -14008,8 +13978,6 @@ components:
                     - $ref: '#/components/schemas/GoalieGaaLeaderRow'
                     - $ref: '#/components/schemas/GoalieSavePctgLeaderRow'
                     - $ref: '#/components/schemas/GoalieShutoutsLeaderRow'
-                    - $ref: '#/components/schemas/GoalieTimeOnIceLeaderRow'
-                    - $ref: '#/components/schemas/GoalieGamesPlayedLeaderRow'
               total:
                 type: integer
     SkaterMilestones:
@@ -15299,42 +15267,42 @@ paths:
       tags: [stats]
       operationId: skaterLeaders
       x-sdk-method: [stats.skaterLeaders]
-      summary: Top 10 single-season skater records for a stat (all seasons unless filtered).
+      summary: Top 10 skaters of one season and game type for a stat.
       parameters:
         - name: attribute
           in: path
           required: true
-          description: Case-sensitive. Unknown values return 500.
+          description: Case-sensitive. Unknown values return 400 `Unsupported attribute for leaders`.
           schema: { type: string, enum: [points, goals, assists, gamesPlayed] }
         - name: cayenneExp
           in: query
-          description: 'Only `season=<YYYYYYYY>` works; other columns (`seasonId`, `gameTypeId`, ...) are a 400. The SDK builds it from `season`.'
-          schema: { type: string, example: season=20232024 }
+          required: true
+          description: 'Must be `season=<YYYYYYYY> and gameType=<id>`; each part alone is a 400, and `seasonId`/`gameTypeId` are not accepted. The SDK builds it from `season` and `gameType`.'
+          schema: { type: string, example: season=20232024 and gameType=2 }
       responses:
         '200': { $ref: '#/components/responses/SkaterLeaders' }
-        '500': { description: Unknown attribute. }
+        '400': { description: Missing season or gameType, or an unsupported attribute. }
   /en/leaders/goalies/{attribute}:
     servers: [{ url: https://api.nhle.com/stats/rest }]
     get:
       tags: [stats]
       operationId: goalieLeaders
       x-sdk-method: [stats.goalieLeaders]
-      summary: Top 10 single-season goalie records for a stat (all seasons unless filtered).
+      summary: Top 10 goalies of one season and game type for a stat.
       parameters:
         - name: attribute
           in: path
           required: true
-          description: Case-sensitive. Unknown values (including `wins`) return 500.
-          schema:
-            type: string
-            enum: [gaa, savePctg, shutouts, timeOnIce, gamesPlayed]
+          description: Case-sensitive. Unknown values (including `wins`, `timeOnIce` and `gamesPlayed`) return 400 `Unsupported attribute for leaders`.
+          schema: { type: string, enum: [gaa, savePctg, shutouts] }
         - name: cayenneExp
           in: query
-          description: 'Only `season=<YYYYYYYY>` works; other columns (`seasonId`, `gameTypeId`, ...) are a 400. The SDK builds it from `season`.'
-          schema: { type: string, example: season=20232024 }
+          required: true
+          description: 'Must be `season=<YYYYYYYY> and gameType=<id>`; each part alone is a 400, and `seasonId`/`gameTypeId` are not accepted. The SDK builds it from `season` and `gameType`.'
+          schema: { type: string, example: season=20232024 and gameType=2 }
       responses:
         '200': { $ref: '#/components/responses/GoalieLeaders' }
-        '500': { description: Unknown attribute. }
+        '400': { description: Missing season or gameType, or an unsupported attribute. }
   /en/milestones/skaters:
     servers: [{ url: https://api.nhle.com/stats/rest }]
     get:

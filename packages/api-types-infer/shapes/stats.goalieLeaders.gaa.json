@@ -1,7 +1,7 @@
 {
   "$": "array",
   "[]": "object",
-  "[].gaa": "float|integer|null",
+  "[].gaa": "float|integer",
   "[].player": "object",
   "[].player.currentTeamId": "integer|null",
   "[].player.firstName": "string",

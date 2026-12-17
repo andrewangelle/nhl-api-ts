@@ -3236,17 +3236,8 @@ export interface GoalieDetailStats {
 
 // @public (undocumented)
 export interface GoalieGaaLeaderRow {
-    gaa: number | null;
     // (undocumented)
-    player: StatsPlayer;
-    // (undocumented)
-    team: StatsLeaderTeam;
-}
-
-// @public (undocumented)
-export interface GoalieGamesPlayedLeaderRow {
-    // (undocumented)
-    gamesPlayed: number;
+    gaa: number;
     // (undocumented)
     player: StatsPlayer;
     // (undocumented)
@@ -3318,13 +3309,9 @@ export interface GoalieLeaderRows {
     // (undocumented)
     gaa: GoalieGaaLeaderRow;
     // (undocumented)
-    gamesPlayed: GoalieGamesPlayedLeaderRow;
-    // (undocumented)
     savePctg: GoalieSavePctgLeaderRow;
     // (undocumented)
     shutouts: GoalieShutoutsLeaderRow;
-    // (undocumented)
-    timeOnIce: GoalieTimeOnIceLeaderRow;
 }
 
 // @public
@@ -3875,15 +3862,6 @@ export interface GoalieTeamTotals {
     savePctg: number;
     // (undocumented)
     shutouts: number;
-}
-
-// @public (undocumented)
-export interface GoalieTimeOnIceLeaderRow {
-    // (undocumented)
-    player: StatsPlayer;
-    // (undocumented)
-    team: StatsLeaderTeam;
-    timeOnIce: number;
 }
 
 // @public (undocumented)
@@ -8909,7 +8887,8 @@ const statsApi: {
 // @public (undocumented)
 export interface StatsApiLeadersParams<Attribute extends string> {
     attribute: Attribute;
-    season?: Id;
+    gameType?: number;
+    season: Id;
 }
 
 // @public
