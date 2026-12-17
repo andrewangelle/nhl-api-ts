@@ -1,5 +1,13 @@
 # @nhl-api-ts/cli
 
+## 0.6.1
+
+### Patch Changes
+
+- [#43](https://github.com/andrewangelle/nhl-api-ts/pull/43) [`df13912`](https://github.com/andrewangelle/nhl-api-ts/commit/df1391225ca53354a4241f37c4dc0d2022bfa646) Thanks [@andrewangelle](https://github.com/andrewangelle)! - `teamSummary` now defaults `factCayenneExp` to `gamesPlayed>=1`. The stats API rejects strict comparisons such as `gamesPlayed>1` with `Unsupported request (FACT_FILTER)`, so every call that used the old default failed with a 400.
+- Updated dependencies [[`5b5c856`](https://github.com/andrewangelle/nhl-api-ts/commit/5b5c85693f850999fcfda1af9e7afa3709bc6e87), [`df13912`](https://github.com/andrewangelle/nhl-api-ts/commit/df1391225ca53354a4241f37c4dc0d2022bfa646)]:
+  - @nhl-api-ts/sdk@0.8.1
+
 ## 0.6.0
 
 ### Minor Changes
