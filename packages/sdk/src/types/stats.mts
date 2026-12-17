@@ -1071,6 +1071,7 @@ export interface SkaterShotTypeRow {
   shootingPctTipIn: number | null;
   shootingPctWrapAround: number | null;
   shootingPctWrist: number | null;
+  shots: number;
   shotsOnNetBackhand: number;
   shotsOnNetBat: number;
   shotsOnNetBetweenLegs: number;

@@ -127,6 +127,7 @@
   ".skatingDistanceLast10[].homeTeam.abbrev": "string",
   ".skatingDistanceLast10[].homeTeam.commonName": "object",
   ".skatingDistanceLast10[].homeTeam.commonName.default": "string",
+  ".skatingDistanceLast10[].homeTeam.commonName.fr": "string?",
   ".skatingDistanceLast10[].homeTeam.placeNameWithPreposition": "object",
   ".skatingDistanceLast10[].homeTeam.placeNameWithPreposition.default": "string",
   ".skatingDistanceLast10[].homeTeam.placeNameWithPreposition.fr": "string",
