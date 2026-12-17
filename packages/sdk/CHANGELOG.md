@@ -1,5 +1,11 @@
 # @nhl-api-ts/sdk
 
+## 0.8.0
+
+### Minor Changes
+
+- [#41](https://github.com/andrewangelle/nhl-api-ts/pull/41) [`821eaad`](https://github.com/andrewangelle/nhl-api-ts/commit/821eaad9175f8e14f1a3dcc53fa7d236f44794fd) Thanks [@andrewangelle](https://github.com/andrewangelle)! - The stats leaders endpoints now require a season and game type: `skaterLeaders`/`goalieLeaders` take a required `season` and an optional `gameType` (default 2), and the CLI's `--season` is required. Goalie `timeOnIce` and `gamesPlayed` leaders are removed; the API no longer supports them.
+
 ## 0.7.1
 
 ### Patch Changes
