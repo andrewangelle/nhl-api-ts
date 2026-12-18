@@ -18,7 +18,7 @@
   "[].player.lastName.sv": "string?",
   "[].player.position": "string",
   "[].player.slug": "string",
-  "[].player.sweaterNumber": "integer",
+  "[].player.sweaterNumber": "integer?",
   "[].player.team": "object",
   "[].player.team.abbrev": "string",
   "[].player.team.commonName": "object",

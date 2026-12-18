@@ -2270,7 +2270,6 @@ components:
         - slug
         - headshot
         - position
-        - sweaterNumber
         - team
       properties:
         firstName:
@@ -2285,6 +2284,7 @@ components:
           type: string
         sweaterNumber:
           type: number
+          description: Absent when an AHL prospect gets called up for an NHL game
         team:
           $ref: '#/components/schemas/EdgeGameTeam'
     EdgeTop10Team:
@@ -12912,17 +12912,17 @@ components:
           type: number
         seasonId:
           type: number
-          description: 'Absent when `aggregate: true`'
+          description: 'Absent when `isAggregate: true`'
         shotsAgainstPerGame:
           type: number
         shotsForPerGame:
           type: number
         teamFullName:
           type: string
-          description: 'Absent when `aggregate: true`'
+          description: 'Absent when `isAggregate: true`'
         teamId:
           type: number
-          description: 'Absent when `aggregate: true`'
+          description: 'Absent when `isAggregate: true`'
         teamShutouts:
           type: number
         ties:
@@ -12939,6 +12939,18 @@ components:
           type: number
         franchiseName:
           type: string
+        gameDate:
+          type: string
+          description: 'Present when `isGame: true` and `isAggregate: false`'
+        gameId:
+          type: number
+          description: 'Present when `isGame: true` and `isAggregate: false`'
+        homeRoad:
+          type: string
+          description: 'Present when `isGame: true` and `isAggregate: false`'
+        opponentTeamAbbrev:
+          type: string
+          description: 'Present when `isGame: true` and `isAggregate: false`'
     TeamTopShotSpeed:
       type: object
       required:
