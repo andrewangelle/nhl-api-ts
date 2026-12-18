@@ -89,6 +89,31 @@ describe('codemod: auto fixes', () => {
     );
   });
 
+  it('adds several new fields in observed order, each under its own note', () => {
+    const run = conformOne(
+      ROW,
+      'Row',
+      { id: 1, name: 'a' },
+      { id: 2, name: 'b', zeta: 'z', alpha: 1, mid: 'm' },
+    );
+    assert.equal(
+      fixed(run),
+      `export interface Row {
+  /** The id */
+  id: number;
+  /** The name */
+  name: string;
+  // TODO(conform): seen in sample=1
+  zeta?: string;
+  // TODO(conform): seen in sample=1
+  alpha?: number;
+  // TODO(conform): seen in sample=1
+  mid?: string;
+}
+`,
+    );
+  });
+
   it('adds a localized field and imports LocalizedString', () => {
     const run = conformOne(
       {
