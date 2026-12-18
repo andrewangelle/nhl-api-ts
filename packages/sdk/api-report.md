@@ -1957,8 +1957,7 @@ export interface EdgeTop10Player {
     position: string;
     // (undocumented)
     slug: string;
-    // (undocumented)
-    sweaterNumber: number;
+    sweaterNumber?: number;
     // (undocumented)
     team: EdgeGameTeam;
 }
@@ -10124,6 +10123,8 @@ export interface TeamSummaryRow {
     franchiseId?: number;
     // (undocumented)
     franchiseName?: string;
+    gameDate?: string;
+    gameId?: number;
     // (undocumented)
     gamesPlayed: number;
     // (undocumented)
@@ -10134,8 +10135,10 @@ export interface TeamSummaryRow {
     goalsFor: number;
     // (undocumented)
     goalsForPerGame: number;
+    homeRoad?: string;
     // (undocumented)
     losses: number;
+    opponentTeamAbbrev?: string;
     // (undocumented)
     otLosses: number;
     // (undocumented)

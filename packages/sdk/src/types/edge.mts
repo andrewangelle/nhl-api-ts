@@ -1206,7 +1206,8 @@ export interface EdgeTop10Player {
   slug: string;
   headshot: string;
   position: string;
-  sweaterNumber: number;
+  /** Absent when an AHL prospect gets called up for an NHL game */
+  sweaterNumber?: number;
   team: EdgeGameTeam;
 }
 

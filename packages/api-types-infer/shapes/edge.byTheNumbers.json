@@ -214,6 +214,7 @@
   ".sogTeam.overlay.gameDate": "string",
   ".sogTeam.overlay.gameOutcome": "object",
   ".sogTeam.overlay.gameOutcome.lastPeriodType": "string",
+  ".sogTeam.overlay.gameOutcome.otPeriods": "integer?",
   ".sogTeam.overlay.gameType": "integer",
   ".sogTeam.overlay.homeTeam": "object",
   ".sogTeam.overlay.homeTeam.abbrev": "string",

@@ -1191,13 +1191,13 @@ export interface TeamSummaryRow {
   powerPlayNetPct: number;
   powerPlayPct: number;
   regulationAndOtWins: number;
-  /** Absent when `aggregate: true` */
+  /** Absent when `isAggregate: true` */
   seasonId?: number;
   shotsAgainstPerGame: number;
   shotsForPerGame: number;
-  /** Absent when `aggregate: true` */
+  /** Absent when `isAggregate: true` */
   teamFullName?: string;
-  /** Absent when `aggregate: true` */
+  /** Absent when `isAggregate: true` */
   teamId?: number;
   teamShutouts: number;
   ties: number | null;
@@ -1206,6 +1206,14 @@ export interface TeamSummaryRow {
   winsInShootout: number;
   franchiseId?: number;
   franchiseName?: string;
+  /** Present when `isGame: true` and `isAggregate: false` */
+  gameDate?: string;
+  /** Present when `isGame: true` and `isAggregate: false` */
+  gameId?: number;
+  /** Present when `isGame: true` and `isAggregate: false` */
+  homeRoad?: string;
+  /** Present when `isGame: true` and `isAggregate: false` */
+  opponentTeamAbbrev?: string;
 }
 
 /**
