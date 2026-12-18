@@ -1,5 +1,12 @@
 # @nhl-api-ts/scraper
 
+## 0.1.6
+
+### Patch Changes
+
+- Updated dependencies [[`1beb88f`](https://github.com/andrewangelle/nhl-api-ts/commit/1beb88f946dce0eae20819cd57011699becbc503)]:
+  - @nhl-api-ts/sdk@0.9.0
+
 ## 0.1.5
 
 ### Patch Changes
