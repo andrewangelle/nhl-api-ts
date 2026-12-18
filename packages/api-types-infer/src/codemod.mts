@@ -270,7 +270,9 @@ function applyFix(file: SourceFile, fix: Fix): boolean {
       return false;
     }
 
-    const members = target.getMembers();
+    // insertProperty counts standalone comments (a `// TODO(conform)` line)
+    // as children, so index into the same list.
+    const members = target.getMembersWithComments();
 
     let index = members.length;
     for (const key of [...field.before].reverse()) {
