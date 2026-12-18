@@ -1,5 +1,18 @@
 # @nhl-api-ts/sdk
 
+## 0.9.0
+
+### Minor Changes
+
+- [#45](https://github.com/andrewangelle/nhl-api-ts/pull/45) [`1beb88f`](https://github.com/andrewangelle/nhl-api-ts/commit/1beb88f946dce0eae20819cd57011699becbc503) Thanks [@andrewangelle](https://github.com/andrewangelle)! - Updated types:
+  
+  **Edge**
+  `EdgeTop10Player.sweaterNumber` is now optional.
+  The EDGE top-10 endpoints leave it out for a player who has no number yet, such as an AHL callup.
+  
+  **Stats**
+  `TeamSummaryRow` now has `gameDate`, `gameId`, `homeRoad` and `opponentTeamAbbrev`, which the stats API sends on `teamSummary` rows when `isGame: true` and `isAggregate: false`.
+
 ## 0.8.1
 
 ### Patch Changes
