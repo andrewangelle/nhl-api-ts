@@ -17,21 +17,21 @@ import {
   emitFor,
   loadSamples,
   type RawSample,
-} from '#src/load.mjs';
+} from '#src/core/load.mjs';
 import {
   DRAFT_DIR,
   RAW_DIR,
   REPORT_DIR,
   SHAPES_DIR,
   writeSnapshot,
-} from '#src/paths.mjs';
+} from '#src/core/paths.mjs';
 import {
   mergeSnapshots,
   type ShapeNode,
   type Snapshot,
   snapshot,
-} from '#src/shape.mjs';
-import { ALIASES, specFor, splitGroup } from '#src/specs.mjs';
+} from '#src/core/shape.mjs';
+import { ALIASES, specFor, splitGroup } from '#src/core/specs.mjs';
 
 export interface SampleGroup {
   /** The endpoint whose spec (unwrap, name) applies. */

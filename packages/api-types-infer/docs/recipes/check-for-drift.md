@@ -148,7 +148,7 @@ The saved responses last until the next full `check`, which deletes them; an
 `--only` run replaces just its endpoints' responses. With no previous run, it
 exits 1. This is unrelated to the
 [history replay](check-types-against-samples.md#history-replay) in
-`src/replay.mts`.
+`src/conform/replay.mts`.
 
 ## Limit to some shapes
 

@@ -1,4 +1,4 @@
-import type { EndpointSpec } from '#src/load.mjs';
+import type { EndpointSpec } from '#src/core/load.mjs';
 
 function cap(text: string) {
   return text[0].toUpperCase() + text.slice(1);

@@ -11,7 +11,7 @@ import {
   newNode,
   nonNullKinds,
   type ShapeNode,
-} from '#src/shape.mjs';
+} from '#src/core/shape.mjs';
 
 /** String fields suggested as `OpenUnion<...>` when few values were seen. */
 export const ENUM_KEYS = new Set([

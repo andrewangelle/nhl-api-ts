@@ -6,7 +6,7 @@ import {
   FIX_POLICY,
   planFixes,
   unifiedDiff,
-} from '#src/codemod.mjs';
+} from '#src/conform/codemod.mjs';
 import {
   COMMON,
   conform,

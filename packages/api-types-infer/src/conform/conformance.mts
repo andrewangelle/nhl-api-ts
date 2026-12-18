@@ -11,20 +11,20 @@ import {
   type Type,
   ts,
 } from 'ts-morph';
-import type { Declarations } from '#src/declarations.mjs';
+import type { Declarations } from '#src/core/declarations.mjs';
 import {
   DISCRIMINANT_KEYS,
   isLocalized,
   primitiveType,
   variantShape,
-} from '#src/emit.mjs';
+} from '#src/core/emit.mjs';
 import {
   type Element,
   type Kind,
   nonNullKinds,
   type ShapeNode,
-} from '#src/shape.mjs';
-import { declaredTypeFor } from '#src/specs.mjs';
+} from '#src/core/shape.mjs';
+import { declaredTypeFor } from '#src/core/specs.mjs';
 
 export type FindingKind =
   | 'unexpected-null'

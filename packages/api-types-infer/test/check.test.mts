@@ -12,10 +12,10 @@ import {
   summarize,
   summarizeSkipped,
 } from '#src/check.mjs';
-import { backoffMs } from '#src/fetch.mjs';
-import { buildShape, type RawSample } from '#src/load.mjs';
-import { writeSnapshot } from '#src/paths.mjs';
-import { type ShapeNode, type Snapshot, snapshot } from '#src/shape.mjs';
+import { buildShape, type RawSample } from '#src/core/load.mjs';
+import { writeSnapshot } from '#src/core/paths.mjs';
+import { type ShapeNode, type Snapshot, snapshot } from '#src/core/shape.mjs';
+import { backoffMs } from '#src/fetch/fetch.mjs';
 import { samples } from './conform-helpers.mts';
 
 function sample(status: number): RawSample {

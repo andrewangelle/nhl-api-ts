@@ -1,6 +1,6 @@
-import { type ConformResult, Walker } from '#src/conformance.mjs';
-import { Declarations } from '#src/declarations.mjs';
-import { buildShape, type RawSample } from '#src/load.mjs';
+import { type ConformResult, Walker } from '#src/conform/conformance.mjs';
+import { Declarations } from '#src/core/declarations.mjs';
+import { buildShape, type RawSample } from '#src/core/load.mjs';
 
 export const COMMON = `
 export type OpenUnion<Known extends string> = Known | (string & {});

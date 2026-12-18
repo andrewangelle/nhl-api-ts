@@ -8,10 +8,10 @@
  *   pnpm api-types:fixtures
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { loadSamples, type RawSample } from '#src/core/load.mjs';
+import { RAW_DIR, SDK_DIR } from '#src/core/paths.mjs';
+import { declaredTypeFor, specFor } from '#src/core/specs.mjs';
 import { groupAll } from '#src/infer.mjs';
-import { loadSamples, type RawSample } from '#src/load.mjs';
-import { RAW_DIR, SDK_DIR } from '#src/paths.mjs';
-import { declaredTypeFor, specFor } from '#src/specs.mjs';
 
 const FIXTURE_DIR = `${SDK_DIR}test/fixtures/`;
 const VARIANT_KEYS = ['typeDescKey'];

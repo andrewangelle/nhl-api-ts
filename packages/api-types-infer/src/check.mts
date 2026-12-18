@@ -26,11 +26,9 @@
  * pnpm api-types:check [--terse] [--replay] [--accept] [--only <prefix>...]
  */
 import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
-import { runConform } from '#src/conform.mjs';
-import { matchesOnly, optionValues, runFetch } from '#src/fetch.mjs';
-import { groupAll, inferAll } from '#src/infer.mjs';
-import { loadSamples, type RawSample } from '#src/load.mjs';
-import { CACHE_DIR, SHAPES_DIR, writeSnapshot } from '#src/paths.mjs';
+import { runConform } from '#src/conform/conform.mjs';
+import { loadSamples, type RawSample } from '#src/core/load.mjs';
+import { CACHE_DIR, SHAPES_DIR, writeSnapshot } from '#src/core/paths.mjs';
 import {
   comparePaths,
   isSubset,
@@ -41,8 +39,10 @@ import {
   type ShapeNode,
   type Snapshot,
   snapshot,
-} from '#src/shape.mjs';
-import { ALIASES } from '#src/specs.mjs';
+} from '#src/core/shape.mjs';
+import { ALIASES } from '#src/core/specs.mjs';
+import { matchesOnly, optionValues, runFetch } from '#src/fetch/fetch.mjs';
+import { groupAll, inferAll } from '#src/infer.mjs';
 
 const CHECK_RAW = `${CACHE_DIR}/check/raw`;
 

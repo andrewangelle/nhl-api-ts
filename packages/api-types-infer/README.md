@@ -30,17 +30,17 @@ samples.mts ──fetch──▶ .api-types/raw/ ──infer──▶ .api-types
 sdk/src/types/ ──openapi──▶ sdk/openapi.yaml (generated blocks)
 ```
 
-1. **Sample matrix** (`src/samples.mts`). A declarative list of SDK calls that
+1. **Sample matrix** (`src/fetch/samples.mts`). A declarative list of SDK calls that
    covers the variants worth seeing: regular season vs. playoffs, OT and
    shootout games, future and legacy games, skaters vs. goalies, each stats
    report type, and so on. Some game IDs are discovered at run time. Every
    sample goes through the real SDK, so a fetch also exercises each URL.
-2. **Fetch** (`src/fetch.mts`). Runs the matrix with a 500 ms delay between
+2. **Fetch** (`src/fetch/fetch.mts`). Runs the matrix with a 500 ms delay between
    calls, retrying a `429` up to three times (honoring `Retry-After`), and
    caches each raw response at
    `.api-types/raw/<module>.<method>/<tags>.json`. Cached samples are skipped
    unless you pass `--refresh`.
-3. **Infer** (`src/infer.mts`, `shape.mts`, `emit.mts`). Merges all samples of
+3. **Infer** (`src/infer.mts`, `core/shape.mts`, `core/emit.mts`). Merges all samples of
    an endpoint into one shape tree that records, for every path, the kinds seen,
    how often it appeared and which samples lacked it. From that it writes:
    - `.api-types/report/<endpoint>.md`: a table of every path with its status
@@ -54,9 +54,10 @@ sdk/src/types/ ──openapi──▶ sdk/openapi.yaml (generated blocks)
      committed file (a union across runs: paths and kinds are added, never
      dropped), so paths accepted with `check --accept` survive;
      `infer --reset` rewrites it from this run alone.
-4. **Conform** (`src/conform.mts`, `conformance.mts`, `declarations.mts`,
-   `codemod.mts`). Reads the declared type of every sample group through the
-   TypeScript checker (ts-morph) and walks the observed shape alongside it.
+4. **Conform** (`src/conform/conform.mts`, `conform/conformance.mts`,
+   `core/declarations.mts`, `conform/codemod.mts`). Reads the declared type of
+   every sample group through the TypeScript checker (ts-morph) and walks the
+   observed shape alongside it.
    Reports only what the types don't already allow (a field they don't
    declare, an unexpected `null`, a required field some responses lack, ...),
    exits 1 on errors, and sorts each finding into a tier: `auto` fixes it can
@@ -78,9 +79,21 @@ sdk/src/types/ ──openapi──▶ sdk/openapi.yaml (generated blocks)
    `BEGIN GENERATED` / `END GENERATED` in `openapi.yaml`. The test in
    `test/openapi.test.mts` fails if that file is stale.
 
+### Source layout
+
+- `src/core/`: shared by every command: `shape.mts` (shape trees and
+  snapshots), `emit.mts` (draft interfaces), `load.mts` (reads cached
+  samples), `specs.mts`, `paths.mts` and `declarations.mts` (the ts-morph
+  loader).
+- `src/fetch/`: the `fetch` command and the `samples.mts` matrix.
+- `src/conform/`: the `conform` command, `conformance.mts` (the rules),
+  `codemod.mts` (the fixes) and `replay.mts` (a manual dev tool).
+- `src/check.mts`, `src/infer.mts`, `src/fixtures.mts`, `src/openapi.mts`: the
+  commands that cut across those layers.
+
 ### Endpoint specs
 
-`src/specs.mts` tells inference how the SDK returns each endpoint:
+`src/core/specs.mts` tells inference how the SDK returns each endpoint:
 
 - `unwrap`: the property the SDK returns instead of the body (`data`, `games`,
   ...).
@@ -124,8 +137,8 @@ pnpm openapi:schemas      # regenerate openapi.yaml response schemas
 
 ### Adding or changing a response type
 
-1. Add samples for the endpoint to `src/samples.mts`. Cover each variant that
-   could change the payload. Add an entry to `src/specs.mts` if the SDK unwraps
+1. Add samples for the endpoint to `src/fetch/samples.mts`. Cover each variant that
+   could change the payload. Add an entry to `src/core/specs.mts` if the SDK unwraps
    the response or it needs a specific name.
 2. `pnpm api-types:fetch --only <module>.<method>` then `pnpm api-types:infer`.
 3. Read `.api-types/report/<endpoint>.md` and copy what you need from

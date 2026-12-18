@@ -9,7 +9,7 @@ The example adds `client.misc.partnerGameOdds({ countryCode })`.
 
 ## 1. Add samples
 
-Samples live in `buildSamples()` in `src/samples.mts`. Each one is an
+Samples live in `buildSamples()` in `src/fetch/samples.mts`. Each one is an
 endpoint name, a set of tags and an SDK call:
 
 ```ts
@@ -21,7 +21,7 @@ for (const countryCode of ['US', 'CA']) {
 ```
 
 - The endpoint name is `<module>.<method>`, exactly as on the client. It is
-  the folder under `.api-types/raw/` and the key in `src/specs.mts`.
+  the folder under `.api-types/raw/` and the key in `src/core/specs.mts`.
 - Tags name the variant. They become the file name
   (`country-US.json`) and show up in the report's "missing when" column, so
   keep them short and readable.
@@ -33,7 +33,7 @@ for (const countryCode of ['US', 'CA']) {
 
 Skip this if the SDK returns the body as-is and the method name makes a good
 interface name (`partnerGameOdds` becomes `PartnerGameOdds`). Otherwise add an
-entry to `SPECS` in `src/specs.mts`:
+entry to `SPECS` in `src/core/specs.mts`:
 
 ```ts
 'misc.countries': { unwrap: 'data', name: 'Country' },

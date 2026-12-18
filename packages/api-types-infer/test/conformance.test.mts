@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { conformShapes } from '#src/conformance.mjs';
-import { Declarations } from '#src/declarations.mjs';
-import { buildShape } from '#src/load.mjs';
-import { SDK_DIR, SHAPES_DIR } from '#src/paths.mjs';
-import { normalizeSnapshot, shapeFromSnapshot, snapshot } from '#src/shape.mjs';
-import { ALIASES, declaredTypeFor, SPECS } from '#src/specs.mjs';
+import { conformShapes } from '#src/conform/conformance.mjs';
+import { Declarations } from '#src/core/declarations.mjs';
+import { buildShape } from '#src/core/load.mjs';
+import { SDK_DIR, SHAPES_DIR } from '#src/core/paths.mjs';
+import {
+  normalizeSnapshot,
+  shapeFromSnapshot,
+  snapshot,
+} from '#src/core/shape.mjs';
+import { ALIASES, declaredTypeFor, SPECS } from '#src/core/specs.mjs';
 import {
   COMMON,
   conformOne,

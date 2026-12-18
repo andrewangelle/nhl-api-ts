@@ -4,7 +4,7 @@ import {
   mergeSnapshots,
   normalizeSnapshot,
   type Snapshot,
-} from '#src/shape.mjs';
+} from '#src/core/shape.mjs';
 
 const addOnly = { overwrite: false };
 const overwrite = { overwrite: true };

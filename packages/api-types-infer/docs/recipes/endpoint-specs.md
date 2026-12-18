@@ -1,6 +1,6 @@
 # Endpoint specs
 
-`src/specs.mts` tells inference what the SDK actually returns for each
+`src/core/specs.mts` tells inference what the SDK actually returns for each
 endpoint. An endpoint with no entry returns its body as-is and its root
 interface is named after the method (`gameMeta` becomes `GameMeta`).
 
