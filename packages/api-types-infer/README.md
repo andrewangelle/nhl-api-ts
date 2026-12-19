@@ -130,8 +130,8 @@ pnpm openapi:schemas      # regenerate openapi.yaml response schemas
 
 | Flag | Effect |
 | --- | --- |
-| `--terse` | Print one `+N -N ~N ?N` line per drifted shape instead of every path (`?` counts unseen paths). |
-| `--replay` | Skip the refetch and re-report the responses the last run left in `.api-types/check/raw`. |
+| `--terse`, `--summary` | Print one `+N -N ~N ?N` line per drifted shape instead of every path (`?` counts unseen paths). |
+| `--replay`, `--report` | Skip the refetch and re-report the responses the last run left in `.api-types/check/raw`. |
 | `--accept` | Merge the `+` paths and the `required -> optional` / `kinds added` values into `shapes/`. Never drops a path or a kind; `kinds changed` lines are left alone. Without it, the summary says how much it would take. |
 | `--only <prefix>...` | Only refetch, diff and conform the shapes whose key starts with one of the prefixes, e.g. `edge` or `stats.skaterStats`. Without `--replay`, the other endpoints' cached responses are kept. |
 

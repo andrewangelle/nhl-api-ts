@@ -8,10 +8,11 @@
  * release.
  *
  * Lists every drifted path;
- * `--terse` prints one `+N -N ~N` line per shape.
+ * `--terse` (alias `--summary`) prints one `+N -N ~N` line per shape.
  *
- * `--replay` skips the refetch and reports on the responses the last run left
- *    in `.api-types/check/raw`, against the current `shapes/` and SDK types.
+ * `--replay` (alias `--report`) skips the refetch and reports on the responses
+ *    the last run left in `.api-types/check/raw`, against the current `shapes/`
+ *    and SDK types.
  *    A shape with a sample that was rate-limited or hit a server error is not
  *    diffed (its missing fields would read as removed) and is listed as skipped.
  *
@@ -27,15 +28,18 @@
  */
 import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { runConform } from '#src/conform/conform.mjs';
+import { LANGUAGES } from '#src/core/emit.mjs';
 import { loadSamples, type RawSample } from '#src/core/load.mjs';
 import { CACHE_DIR, SHAPES_DIR, writeSnapshot } from '#src/core/paths.mjs';
 import {
   comparePaths,
   isSubset,
+  type Kind,
   mergeSnapshots,
   neededKind,
   parentPath,
   parseEntry,
+  pathSegments,
   type ShapeNode,
   type Snapshot,
   snapshot,
@@ -76,6 +80,75 @@ export function summarize(lines: string[]): string {
     .join(' ');
 }
 
+/** Kinds as the emitted types see them: `integer` and `float` are both `number`. */
+function typeKinds(kinds: Set<Kind>): Set<Kind> {
+  return new Set(
+    [...kinds].map((kind) => (kind === 'float' ? 'integer' : kind)),
+  );
+}
+
+/**
+ * The object paths in `snap` that emit as `LocalizedString`: a string
+ * `default` (null aside) and nothing but language keys beside it.
+ */
+export function localizedPaths(snap: Snapshot): Set<string> {
+  const keys = new Map<string, string[]>();
+
+  for (const path of Object.keys(snap)) {
+    const parent = parentPath(path);
+    if (parent !== undefined) {
+      keys.set(parent, [
+        ...(keys.get(parent) ?? []),
+        pathSegments(path).at(-1) ?? '',
+      ]);
+    }
+  }
+
+  const localized = new Set<string>();
+
+  for (const [path, children] of keys) {
+    const defaultEntry = snap[`${path === '$' ? '' : path}.default`];
+    const defaultKinds =
+      defaultEntry === undefined
+        ? []
+        : [...parseEntry(defaultEntry).kinds].filter((kind) => kind !== 'null');
+
+    if (
+      defaultKinds.join() === 'string' &&
+      children.every((key) => key === '.default' || LANGUAGES.has(key.slice(1)))
+    ) {
+      localized.add(path);
+    }
+  }
+  return localized;
+}
+
+/**
+ * Whether `LocalizedString` already covers any drift at `path`: a language
+ * key of an object that is localized on either side, or the `default` of a
+ * localized object new in this run (its own `+` line says it all).
+ */
+function coveredByLocalized(
+  path: string,
+  before: Snapshot,
+  localized: { before: Set<string>; after: Set<string> },
+): boolean {
+  const parent = parentPath(path);
+  if (parent === undefined) {
+    return false;
+  }
+
+  const key = pathSegments(path).at(-1)?.slice(1) ?? '';
+
+  if (key === 'default') {
+    return localized.after.has(parent) && !(parent in before);
+  }
+  return (
+    LANGUAGES.has(key) &&
+    (localized.before.has(parent) || localized.after.has(parent))
+  );
+}
+
 /**
  * `+` new paths, `-` removed required paths, `~` values that are not a subset
  * of the baseline's, and `?` unseen paths: missing ones the baseline marks
@@ -83,7 +156,9 @@ export function summarize(lines: string[]): string {
  * need, and the items of an array that came back empty. An unseen subtree
  * prints as its root with a `(+N below)` count. Values that are a subset of
  * the baseline's (fewer kinds, or no `?`) print nothing: the baseline is a
- * union across runs.
+ * union across runs. Neither does drift the emitted types can't see:
+ * `integer` against `float` (both `number`), or the language keys of a
+ * `LocalizedString`.
  */
 export function diffSnapshots(
   name: string,
@@ -91,8 +166,15 @@ export function diffSnapshots(
   after: Snapshot,
 ): string[] {
   const lines: string[] = [];
+  const localized = {
+    before: localizedPaths(before),
+    after: localizedPaths(after),
+  };
 
   for (const path of Object.keys(after)) {
+    if (coveredByLocalized(path, before, localized)) {
+      continue;
+    }
     if (!(path in before)) {
       lines.push(`+ ${name} ${path}  ${after[path]}`);
     }
@@ -116,6 +198,10 @@ export function diffSnapshots(
   }
 
   for (const path of Object.keys(before).sort(comparePaths)) {
+    if (coveredByLocalized(path, before, localized)) {
+      continue;
+    }
+
     const parent = parentPath(path);
     const beforeValue = parseEntry(before[path]);
 
@@ -152,7 +238,7 @@ export function diffSnapshots(
       continue;
     }
     if (
-      isSubset(afterValue.kinds, beforeValue.kinds) &&
+      isSubset(typeKinds(afterValue.kinds), typeKinds(beforeValue.kinds)) &&
       (!afterValue.optional || beforeValue.optional)
     ) {
       continue;
@@ -183,11 +269,14 @@ function flipValue(
   before: ReturnType<typeof parseEntry>,
   after: ReturnType<typeof parseEntry>,
 ) {
+  const beforeKinds = typeKinds(before.kinds);
+  const afterKinds = typeKinds(after.kinds);
+
   switch (true) {
-    case isSubset(after.kinds, before.kinds):
+    case isSubset(afterKinds, beforeKinds):
       return 'required -> optional';
 
-    case isSubset(before.kinds, after.kinds):
+    case isSubset(beforeKinds, afterKinds):
       return 'kinds added';
 
     default:
@@ -385,11 +474,16 @@ function describeAccept(result: AcceptResult): string {
   return `${result.paths} path(s) and ${result.widened} value(s)${result.newShapes > 0 ? ` (plus ${result.newShapes} new shape(s))` : ''}`;
 }
 
-if (import.meta.main) {
-  const terse = process.argv.includes('--terse');
-  const only = optionValues('--only');
+/** Whether the command line has `flag` or one of its aliases. */
+function hasFlag(flag: string, ...aliases: string[]): boolean {
+  return [flag, ...aliases].some((name) => process.argv.includes(name));
+}
 
-  const accept = process.argv.includes('--accept');
+if (import.meta.main) {
+  const terse = hasFlag('--terse', '--summary');
+  const only = optionValues('--only');
+  const accept = hasFlag('--accept');
+  const replay = hasFlag('--replay', '--report');
 
   if (only?.length === 0) {
     console.error(
@@ -398,7 +492,7 @@ if (import.meta.main) {
     process.exit(2);
   }
 
-  if (process.argv.includes('--replay')) {
+  if (replay) {
     if (!existsSync(CHECK_RAW)) {
       console.error(
         'api-types:check: nothing to replay, run `pnpm api-types:check` first',
@@ -408,13 +502,14 @@ if (import.meta.main) {
   } else if (only) {
     // Keep the other endpoints' responses so a later --replay still covers them.
     const prefixes = fetchPrefixes(only);
-    for (const endpoint of existsSync(CHECK_RAW)
-      ? readdirSync(CHECK_RAW)
-      : []) {
+    const checkedPaths = existsSync(CHECK_RAW) ? readdirSync(CHECK_RAW) : [];
+
+    for (const endpoint of checkedPaths) {
       if (matchesOnly(endpoint, prefixes)) {
         rmSync(`${CHECK_RAW}/${endpoint}`, { recursive: true, force: true });
       }
     }
+
     await runFetch(CHECK_RAW, { refresh: true, only: prefixes });
   } else {
     rmSync(`${CACHE_DIR}/check`, { recursive: true, force: true });

@@ -42,7 +42,8 @@ export const DISCRIMINANT_KEYS = [
   'descKey',
 ];
 
-const LANGUAGES = new Set([
+/** The language keys a `LocalizedString` may carry beside `default`. */
+export const LANGUAGES = new Set([
   'cs',
   'de',
   'es',
