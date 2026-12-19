@@ -13,8 +13,8 @@
   },
   "scripts": {
     "check": "node --conditions=source src/check.mts",
-    "conform": "node --conditions=source src/conform.mts",
-    "fetch": "node --conditions=source src/fetch.mts",
+    "conform": "node --conditions=source src/conform/conform.mts",
+    "fetch": "node --conditions=source src/fetch/fetch.mts",
     "fixtures": "node --conditions=source src/fixtures.mts",
     "infer": "node --conditions=source src/infer.mts",
     "openapi": "node --conditions=source src/openapi.mts",

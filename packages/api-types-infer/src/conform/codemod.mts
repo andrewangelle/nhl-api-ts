@@ -17,9 +17,9 @@ import {
   type FieldEdit,
   type Finding,
   type FindingKind,
-} from '#src/conformance.mjs';
-import { quoteKey } from '#src/emit.mjs';
-import { GROUP_REGISTRIES } from '#src/specs.mjs';
+} from '#src/conform/conformance.mjs';
+import { quoteKey } from '#src/core/emit.mjs';
+import { GROUP_REGISTRIES } from '#src/core/specs.mjs';
 
 export type Tier = 'auto' | 'propose' | 'report';
 

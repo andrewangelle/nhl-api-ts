@@ -1,8 +1,8 @@
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import type { Snapshot } from '#src/shape.mjs';
+import type { Snapshot } from '#src/core/shape.mjs';
 
-const root = fileURLToPath(new URL('../', import.meta.url));
+const root = fileURLToPath(new URL('../../', import.meta.url));
 
 /** Root of the @nhl-api-ts/sdk package, resolved through the workspace dependency. */
 export const SDK_DIR = fileURLToPath(

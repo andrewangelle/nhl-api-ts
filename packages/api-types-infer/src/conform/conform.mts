@@ -19,17 +19,17 @@ import {
   type FileChange,
   planFixes,
   unifiedDiff,
-} from '#src/codemod.mjs';
+} from '#src/conform/codemod.mjs';
 import {
   type ConformResult,
   conformShapes,
   declarationKey,
   type Finding,
-} from '#src/conformance.mjs';
-import { Declarations } from '#src/declarations.mjs';
+} from '#src/conform/conformance.mjs';
+import { Declarations } from '#src/core/declarations.mjs';
+import { RAW_DIR, SDK_DIR } from '#src/core/paths.mjs';
+import type { ShapeNode } from '#src/core/shape.mjs';
 import { draftFor, inferAll } from '#src/infer.mjs';
-import { RAW_DIR, SDK_DIR } from '#src/paths.mjs';
-import type { ShapeNode } from '#src/shape.mjs';
 
 const RECIPE = 'docs/recipes/add-a-response-type.md';
 

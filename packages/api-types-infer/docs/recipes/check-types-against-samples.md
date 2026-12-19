@@ -95,7 +95,7 @@ Neighbouring JSDoc is kept and no JSDoc is added. Types that need
 `OpenUnion`, `GameType` or `LocalizedString` get the import from
 `common.mjs`.
 
-The policy is data: `FIX_POLICY` in `src/codemod.mts` holds each kind's best
+The policy is data: `FIX_POLICY` in `src/conform/codemod.mts` holds each kind's best
 tier and threshold, so moving a kind between tiers is a one-line change.
 Leave the 2-sample threshold alone until the forward record (below) supports
 changing it.
@@ -141,14 +141,14 @@ lines point at drafts from the same refetch. See
 
 ## History replay
 
-`src/replay.mts` is a manual sanity check of the rules, never run in CI. It
+`src/conform/replay.mts` is a manual sanity check of the rules, never run in CI. It
 runs conform in snapshot mode: the committed `shapes/` of one commit against
 the types of another, checked out in a temporary `git worktree`:
 
 ```bash
 cd packages/api-types-infer
-node --conditions=source src/replay.mts --types 690992a~1 --shapes bd297ef --baseline 690992a~2
-node --conditions=source src/replay.mts --types 28d8000~1 --shapes 28d8000 --baseline 28d8000~1 \
+node --conditions=source src/conform/replay.mts --types 690992a~1 --shapes bd297ef --baseline 690992a~2
+node --conditions=source src/conform/replay.mts --types 28d8000~1 --shapes 28d8000 --baseline 28d8000~1 \
   --only players.playersByTeam,teams.teamRoster
 ```
 

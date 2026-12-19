@@ -5,7 +5,7 @@
  * Snapshots keep only kinds and an optional flag, so only the kind, null,
  * presence and missing-field rules apply, and every finding is low confidence.
  *
- *   node --conditions=source src/replay.mts --types <rev> --shapes <rev>
+ *   node --conditions=source src/conform/replay.mts --types <rev> --shapes <rev>
  *     [--baseline <rev>] [--only <group>,<group>] [--fix]
  *
  * `--baseline <rev>` also runs the `shapes/` of that commit against the same
@@ -15,11 +15,14 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { applyFixes, planFixes, unifiedDiff } from '#src/codemod.mjs';
-import { type ConformResult, conformShapes } from '#src/conformance.mjs';
-import { Declarations } from '#src/declarations.mjs';
-import { SDK_DIR } from '#src/paths.mjs';
-import { type ShapeNode, shapeFromSnapshot } from '#src/shape.mjs';
+import { applyFixes, planFixes, unifiedDiff } from '#src/conform/codemod.mjs';
+import {
+  type ConformResult,
+  conformShapes,
+} from '#src/conform/conformance.mjs';
+import { Declarations } from '#src/core/declarations.mjs';
+import { SDK_DIR } from '#src/core/paths.mjs';
+import { type ShapeNode, shapeFromSnapshot } from '#src/core/shape.mjs';
 
 const REPO = `${SDK_DIR}../../`;
 const SHAPES = 'packages/api-types-infer/shapes';

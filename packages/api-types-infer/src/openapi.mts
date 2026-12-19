@@ -19,9 +19,9 @@ import {
   type TypeAliasDeclaration,
   type TypeNode,
 } from 'ts-morph';
-import { Declarations } from '#src/declarations.mjs';
-import { SDK_DIR } from '#src/paths.mjs';
-import { GROUP_REGISTRIES } from '#src/specs.mjs';
+import { Declarations } from '#src/core/declarations.mjs';
+import { SDK_DIR } from '#src/core/paths.mjs';
+import { GROUP_REGISTRIES } from '#src/core/specs.mjs';
 
 const TYPES_DIR = `${SDK_DIR}src/types`;
 const OPENAPI_PATH = `${SDK_DIR}openapi.yaml`;

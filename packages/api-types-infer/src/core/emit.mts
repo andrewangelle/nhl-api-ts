@@ -11,7 +11,7 @@ import {
   newNode,
   nonNullKinds,
   type ShapeNode,
-} from '#src/shape.mjs';
+} from '#src/core/shape.mjs';
 
 /** String fields suggested as `OpenUnion<...>` when few values were seen. */
 export const ENUM_KEYS = new Set([
@@ -42,7 +42,8 @@ export const DISCRIMINANT_KEYS = [
   'descKey',
 ];
 
-const LANGUAGES = new Set([
+/** The language keys a `LocalizedString` may carry beside `default`. */
+export const LANGUAGES = new Set([
   'cs',
   'de',
   'es',

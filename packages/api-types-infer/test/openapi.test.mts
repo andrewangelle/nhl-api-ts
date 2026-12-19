@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { load } from 'js-yaml';
+import { SDK_DIR } from '#src/core/paths.mjs';
 import { applyBlocks, generatedBlocks } from '#src/openapi.mjs';
-import { SDK_DIR } from '#src/paths.mjs';
 import {
   componentPointers,
   reachableFromPaths,

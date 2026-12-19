@@ -14,7 +14,7 @@ The repeatable loop is: run check to see whether anything drifted, refresh the c
 ### Two things to know
  
 - **`check` never updates your main cache.** It refetches into its own folder and throws that away on the next run. Every other tool still sees the old data.
-- **`fetch` without `--refresh` only fills in missing samples.** It skips any file that already exists (the `existsSync` check in `runFetch`, `src/fetch.mts`), so running it again won't pick up new fields.
+- **`fetch` without `--refresh` only fills in missing samples.** It skips any file that already exists (the `existsSync` check in `runFetch`, `src/fetch/fetch.mts`), so running it again won't pick up new fields.
 ## The loop
  
 ### 1. Find drift (no changes made)

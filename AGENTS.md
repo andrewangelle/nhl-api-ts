@@ -89,7 +89,10 @@ that the SDK tarball has no `test/` files.
 package.json           private workspace root: lint, changesets, forwarding scripts
 tsconfig.base.json     compiler options shared by every package
 packages/api-types-infer/
-  src/                 fetch, infer, conform, check, fixtures, openapi (#src/*.mjs imports)
+  src/                 commands: infer, check, fixtures, openapi (#src/*.mjs imports)
+    core/              shape, emit, load, specs, paths, declarations (shared)
+    fetch/             fetch command + samples matrix
+    conform/           conform command, conformance, codemod, replay
   shapes/              committed shape snapshots, the drift baseline
   test/                conform/codemod tests, openapi.yaml staleness test
   .api-types/          cached raw responses, reports, drafts (gitignored)

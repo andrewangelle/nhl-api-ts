@@ -11,7 +11,7 @@
   ".skatingSpeedDetails[].bursts20To22.rank": "integer",
   ".skatingSpeedDetails[].bursts20To22.value": "integer",
   ".skatingSpeedDetails[].burstsOver22": "object",
-  ".skatingSpeedDetails[].burstsOver22.leagueAvg": "float",
+  ".skatingSpeedDetails[].burstsOver22.leagueAvg": "float|integer",
   ".skatingSpeedDetails[].burstsOver22.rank": "integer",
   ".skatingSpeedDetails[].burstsOver22.value": "integer",
   ".skatingSpeedDetails[].maxSkatingSpeed": "object",

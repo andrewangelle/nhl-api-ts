@@ -9,10 +9,10 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { after, describe, it } from 'node:test';
-import { draftDirFor, writeDrafts } from '#src/conform.mjs';
+import { draftDirFor, writeDrafts } from '#src/conform/conform.mjs';
+import { slug } from '#src/core/paths.mjs';
+import type { ShapeNode } from '#src/core/shape.mjs';
 import { draftFor, inferAll } from '#src/infer.mjs';
-import { slug } from '#src/paths.mjs';
-import type { ShapeNode } from '#src/shape.mjs';
 
 const root = mkdtempSync(`${tmpdir()}/drafts-test-`);
 const raw = `${root}/raw`;

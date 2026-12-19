@@ -1,12 +1,12 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { type EmitOptions, Emitter } from '#src/emit.mjs';
+import { type EmitOptions, Emitter } from '#src/core/emit.mjs';
 import {
   finishSample,
   merge,
   newNode,
   type ShapeNode,
   tagLabel,
-} from '#src/shape.mjs';
+} from '#src/core/shape.mjs';
 
 export interface RawSample {
   tags: Record<string, string>;

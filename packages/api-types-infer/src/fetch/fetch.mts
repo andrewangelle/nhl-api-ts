@@ -7,8 +7,8 @@
 import { existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createNHLClient } from '@nhl-api-ts/sdk';
-import { RAW_DIR, slug } from '#src/paths.mjs';
-import { buildSamples, type Sample } from '#src/samples.mjs';
+import { RAW_DIR, slug } from '#src/core/paths.mjs';
+import { buildSamples, type Sample } from '#src/fetch/samples.mjs';
 
 const DELAY_MS = 500;
 const MAX_RETRIES = 3;
